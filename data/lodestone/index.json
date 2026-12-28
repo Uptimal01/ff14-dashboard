@@ -1,0 +1,29 @@
+{
+  "profil1": {
+    "profilId": "profil1",
+    "lodestoneId": "63154780",
+    "name": "Nululupa Tatalupa",
+    "world": "Sargatanas [Aether]",
+    "syncStatus": "ok",
+    "lastChecked": "2026-12-28T19:14:02.423085+00:00",
+    "updated": "2026-12-28T19:14:02.423085+00:00"
+  },
+  "profil2": {
+    "profilId": "profil2",
+    "lodestoneId": "",
+    "name": "",
+    "world": "",
+    "syncStatus": "non_configure",
+    "lastChecked": null,
+    "updated": null
+  },
+  "profil3": {
+    "profilId": "profil3",
+    "lodestoneId": "",
+    "name": "",
+    "world": "",
+    "syncStatus": "non_configure",
+    "lastChecked": null,
+    "updated": null
+  }
+}

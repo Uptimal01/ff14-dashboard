@@ -1,0 +1,27 @@
+{
+  "profilId": "profil2",
+  "lodestoneId": "",
+  "syncStatus": "non_configure",
+  "lastChecked": null,
+  "updated": null,
+  "name": "",
+  "world": "",
+  "portrait": "",
+  "activeJob": null,
+  "averageIlvl": null,
+  "freeCompany": null,
+  "grandCompany": null,
+  "title": null,
+  "jobs": {},
+  "gear_by_job": {},
+  "gear_status": "Aucune collecte",
+  "recentChanges": [],
+  "privacy": {
+    "profile": "unknown",
+    "jobs": "unknown",
+    "gear": "unknown",
+    "freeCompany": "unknown",
+    "grandCompany": "unknown",
+    "title": "unknown"
+  }
+}
