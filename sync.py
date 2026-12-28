@@ -30,7 +30,7 @@ def norm(x):
     return ''.join(c for c in unicodedata.normalize('NFD',x.casefold()) if not unicodedata.combining(c))
 # Identify the active job only from the character's current class display.
 labels=[]
-for el in s.select('.character__class__name, .character__class__icon, .character__class__data, .character__class__level'):
+for el in s.select('.character__class__name, .character__class__icon, .character__class_icon, .character__class__data, .character__class__level'):
     labels.append(el.get_text(' ',strip=True))
     for im in el.select('img'):
         labels.extend([im.get('alt',''),im.get('title','')])
@@ -38,16 +38,29 @@ active=[]
 for n in jobs:
     if any(re.search(r'(?<!\w)'+re.escape(norm(n))+r'(?!\w)',norm(label)) for label in labels): active.append(n)
 items=[]
-for el in s.select('.character__item'):
-    title=txt(el,'.db-tooltip__item__name, .character__item__name')
-    if not title: continue
-    im=el.select_one('.character__item__icon img, img')
-    text=el.get_text(' ',strip=True)
-    match=re.search(r"Niveau d[’' ]objet\s*[:：]?\s*(\d+)",text,re.I)
+slots={0:'Arme principale',1:'Arme secondaire',2:'Tête',3:'Torse',4:'Mains',6:'Jambes',7:'Pieds',8:'Boucles d’oreilles',9:'Collier',10:'Bracelets',11:'Bague',12:'Bague',13:'Cristal de job'}
+links=s.select('.character__view [data-lazy_load_url*="/equipment/tooltip/"]')
+print(f'{len(links)} emplacements équipés détectés')
+for el in links if len(active)==1 else []:
+    endpoint=el['data-lazy_load_url']
+    slot=int(endpoint.rstrip('/').split('/')[-1])
+    im=el.select_one('img.character__item_icon__img')
     icon=urljoin(base,im.get('src','')) if im and im.get('src') else ''
-    category=txt(el,'.db-tooltip__item__category, .character__item__category')
-    items.append({'name':title,'icon':icon,'ilvl':int(match.group(1)) if match else None,'category':category})
-if len(active)==1 and items:
+    try:
+        r=requests.get(urljoin(base,endpoint),timeout=20,headers={'User-Agent':'Personal FF14 dashboard (public profile sync)','X-Requested-With':'XMLHttpRequest','Referer':base})
+        r.raise_for_status()
+        detail=BeautifulSoup(r.text,'html.parser')
+        title=txt(detail,'.db-tooltip__item__name, .db-tooltip__item__name__text, .character__item__name, .db-tooltip__item__title')
+        text=detail.get_text(' ',strip=True)
+        match=re.search(r"Niveau d[’' ]objet\s*[:：]?\s*(\d+)",text,re.I)
+        category=txt(detail,'.db-tooltip__item__category, .character__item__category') or slots.get(slot,'Équipement')
+        if not title:
+            print(f'Emplacement {slot}: nom introuvable')
+            continue
+        items.append({'name':title,'icon':icon,'ilvl':int(match.group(1)) if match else None,'category':category})
+    except requests.RequestException as exc:
+        print(f'Emplacement {slot}: {exc}')
+if len(active)==1 and items and len(items)==len(links):
     job=active[0]; previous=data['gear_by_job'].get(job,{})
     history=previous.get('history',[])
     if previous.get('items')!=items:
