@@ -1,14 +1,14 @@
 {
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798461466",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798483066",
   "jobs": {
     "Mage blanc": 50,
     "Samouraï": 50,
     "Menuisier": 14,
     "Botaniste": 40
   },
-  "updated": "2026-12-28T13:30:21.554691+00:00",
+  "updated": "2026-12-28T19:14:02.423085+00:00",
   "gear_by_job": {
     "": {
       "items": [
@@ -241,7 +241,7 @@
           "category": "Cristal d'âme"
         }
       ],
-      "updated": "2026-12-28T13:30:21.554691+00:00",
+      "updated": "2026-12-28T19:14:02.423085+00:00",
       "history": [
         {
           "updated": "2026-12-28T08:17:34.116631+00:00",
