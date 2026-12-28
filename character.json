@@ -1,327 +1,364 @@
 {
+  "profilId": "profil1",
+  "lodestoneId": "63154780",
+  "syncStatus": "ok",
+  "lastChecked": "2026-12-28T23:02:13.438578+00:00",
+  "updated": "2026-12-28T23:02:13.438578+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
   "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798496444",
+  "activeJob": "Mage blanc",
+  "averageIlvl": null,
+  "freeCompany": null,
+  "grandCompany": null,
+  "title": null,
   "jobs": {
     "Mage blanc": 50,
     "Samouraï": 50,
     "Menuisier": 14,
     "Botaniste": 46
   },
-  "updated": "2026-12-28T23:01:49.049292+00:00",
   "gear_by_job": {
-    "": {
+    "Mage blanc": {
       "items": [
         {
-          "name": "Canne des flammes ",
+          "name": "Canne des flammes",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/98/98cd39390a64fd274e7c8aa9ebc424df25832b86.png?n7.58",
           "ilvl": 95,
-          "category": "Arme à deux mains d'élémentaliste"
+          "category": "Arme à deux mains d'élémentaliste",
+          "slot": 0,
+          "slotName": "Arme principale",
+          "hq": true
         },
         {
           "name": "Corolle du clergé",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d445f5d6e96d983ec9a8f1604b9c9cfaf95db975.png?n7.58",
           "ilvl": 90,
-          "category": "Tête"
+          "category": "Tête",
+          "slot": 2,
+          "slotName": "Tête",
+          "hq": false
         },
         {
           "name": "Aube du clergé",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ab/ab271294fcea94ae954f5ee65feae2e8896238f5.png?n7.58",
           "ilvl": 90,
-          "category": "Torse"
+          "category": "Torse",
+          "slot": 3,
+          "slotName": "Torse",
+          "hq": false
         },
         {
           "name": "Manchettes du clergé",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/91/914e321d2bcddb321ca8f34aba40fb47950b0dd3.png?n7.58",
           "ilvl": 90,
-          "category": "Mains"
+          "category": "Mains",
+          "slot": 4,
+          "slotName": "Mains",
+          "hq": false
         },
         {
           "name": "Femoralia du clergé",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/306c20eefed90b071ee79ac19d8395fd4e76b0aa.png?n7.58",
           "ilvl": 90,
-          "category": "Jambes"
+          "category": "Jambes",
+          "slot": 6,
+          "slotName": "Jambes",
+          "hq": false
         },
         {
           "name": "Bottillons du clergé",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d883f24471aade9a26c044aff824c44faa60e988.png?n7.58",
           "ilvl": 90,
-          "category": "Pieds"
+          "category": "Pieds",
+          "slot": 7,
+          "slotName": "Pieds",
+          "hq": false
         },
         {
           "name": "Boucle d'oreille de Halone",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
           "ilvl": 690,
-          "category": "Boucle d'oreille"
+          "category": "Boucle d'oreille",
+          "slot": 8,
+          "slotName": "Boucles d’oreilles",
+          "hq": false
         },
         {
           "name": "Ras de cou en lapis-lazuli éthéréen",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d9/d9c2e938c884a4a6a1ef79607459fa3572a81a1c.png?n7.58",
           "ilvl": 28,
-          "category": "Collier"
+          "category": "Collier",
+          "slot": 9,
+          "slotName": "Collier",
+          "hq": false
         },
         {
           "name": "Garde-poignets de l'aube",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/3045fdb81024b76b4125b23bc2ca9385d4b90d8a.png?n7.58",
           "ilvl": 18,
-          "category": "Bracelet"
+          "category": "Bracelet",
+          "slot": 10,
+          "slotName": "Bracelets",
+          "hq": false
         },
         {
-          "name": "Bague de soigneur en agate ",
+          "name": "Bague de soigneur en agate",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
           "ilvl": 115,
-          "category": "Bague"
+          "category": "Bague",
+          "slot": 11,
+          "slotName": "Bague 1",
+          "hq": true
         },
         {
-          "name": "Bague de soigneur en agate ",
+          "name": "Bague de soigneur en agate",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
           "ilvl": 115,
-          "category": "Bague"
+          "category": "Bague",
+          "slot": 12,
+          "slotName": "Bague 2",
+          "hq": true
         },
         {
           "name": "Cristal de mage blanc",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5b/5bba45bb594ba53899f5cefdded1c4bb7da208b0.png?n7.58",
           "ilvl": 30,
-          "category": "Cristal d'âme"
+          "category": "Cristal d'âme",
+          "slot": 13,
+          "slotName": "Cristal de job",
+          "hq": false
         }
       ],
-      "updated": "2026-12-28T08:13:50.700073+00:00",
+      "updated": "2026-12-28T23:02:13.438578+00:00",
       "history": [
         {
-          "updated": "2026-12-28T08:13:50.700073+00:00",
+          "updated": "2026-12-28T23:02:13.438578+00:00",
           "items": [
             {
-              "name": "Canne des flammes ",
+              "name": "Canne des flammes",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/98/98cd39390a64fd274e7c8aa9ebc424df25832b86.png?n7.58",
               "ilvl": 95,
-              "category": "Arme à deux mains d'élémentaliste"
+              "category": "Arme à deux mains d'élémentaliste",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": true
             },
             {
               "name": "Corolle du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d445f5d6e96d983ec9a8f1604b9c9cfaf95db975.png?n7.58",
               "ilvl": 90,
-              "category": "Tête"
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
             },
             {
               "name": "Aube du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ab/ab271294fcea94ae954f5ee65feae2e8896238f5.png?n7.58",
               "ilvl": 90,
-              "category": "Torse"
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
             },
             {
               "name": "Manchettes du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/91/914e321d2bcddb321ca8f34aba40fb47950b0dd3.png?n7.58",
               "ilvl": 90,
-              "category": "Mains"
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
             },
             {
               "name": "Femoralia du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/306c20eefed90b071ee79ac19d8395fd4e76b0aa.png?n7.58",
               "ilvl": 90,
-              "category": "Jambes"
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
             },
             {
               "name": "Bottillons du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d883f24471aade9a26c044aff824c44faa60e988.png?n7.58",
               "ilvl": 90,
-              "category": "Pieds"
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
             },
             {
               "name": "Boucle d'oreille de Halone",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
               "ilvl": 690,
-              "category": "Boucle d'oreille"
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "hq": false
             },
             {
               "name": "Ras de cou en lapis-lazuli éthéréen",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d9/d9c2e938c884a4a6a1ef79607459fa3572a81a1c.png?n7.58",
               "ilvl": 28,
-              "category": "Collier"
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": false
             },
             {
               "name": "Garde-poignets de l'aube",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/3045fdb81024b76b4125b23bc2ca9385d4b90d8a.png?n7.58",
               "ilvl": 18,
-              "category": "Bracelet"
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": false
             },
             {
-              "name": "Bague de soigneur en agate ",
+              "name": "Bague de soigneur en agate",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
               "ilvl": 115,
-              "category": "Bague"
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": true
             },
             {
-              "name": "Bague de soigneur en agate ",
+              "name": "Bague de soigneur en agate",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
               "ilvl": 115,
-              "category": "Bague"
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": true
             },
             {
               "name": "Cristal de mage blanc",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5b/5bba45bb594ba53899f5cefdded1c4bb7da208b0.png?n7.58",
               "ilvl": 30,
-              "category": "Cristal d'âme"
+              "category": "Cristal d'âme",
+              "slot": 13,
+              "slotName": "Cristal de job",
+              "hq": false
             }
           ]
-        }
-      ]
-    },
-    "Mage blanc": {
-      "items": [
-        {
-          "name": "Canne des flammes ",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/98/98cd39390a64fd274e7c8aa9ebc424df25832b86.png?n7.58",
-          "ilvl": 95,
-          "category": "Arme à deux mains d'élémentaliste"
         },
-        {
-          "name": "Corolle du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d445f5d6e96d983ec9a8f1604b9c9cfaf95db975.png?n7.58",
-          "ilvl": 90,
-          "category": "Tête"
-        },
-        {
-          "name": "Aube du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ab/ab271294fcea94ae954f5ee65feae2e8896238f5.png?n7.58",
-          "ilvl": 90,
-          "category": "Torse"
-        },
-        {
-          "name": "Manchettes du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/91/914e321d2bcddb321ca8f34aba40fb47950b0dd3.png?n7.58",
-          "ilvl": 90,
-          "category": "Mains"
-        },
-        {
-          "name": "Femoralia du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/306c20eefed90b071ee79ac19d8395fd4e76b0aa.png?n7.58",
-          "ilvl": 90,
-          "category": "Jambes"
-        },
-        {
-          "name": "Bottillons du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d883f24471aade9a26c044aff824c44faa60e988.png?n7.58",
-          "ilvl": 90,
-          "category": "Pieds"
-        },
-        {
-          "name": "Boucle d'oreille de Halone",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
-          "ilvl": 690,
-          "category": "Boucle d'oreille"
-        },
-        {
-          "name": "Ras de cou en lapis-lazuli éthéréen",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d9/d9c2e938c884a4a6a1ef79607459fa3572a81a1c.png?n7.58",
-          "ilvl": 28,
-          "category": "Collier"
-        },
-        {
-          "name": "Garde-poignets de l'aube",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/3045fdb81024b76b4125b23bc2ca9385d4b90d8a.png?n7.58",
-          "ilvl": 18,
-          "category": "Bracelet"
-        },
-        {
-          "name": "Bague de soigneur en agate ",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
-          "ilvl": 115,
-          "category": "Bague"
-        },
-        {
-          "name": "Bague de soigneur en agate ",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
-          "ilvl": 115,
-          "category": "Bague"
-        },
-        {
-          "name": "Cristal de mage blanc",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5b/5bba45bb594ba53899f5cefdded1c4bb7da208b0.png?n7.58",
-          "ilvl": 30,
-          "category": "Cristal d'âme"
-        }
-      ],
-      "updated": "2026-12-28T23:01:49.049292+00:00",
-      "history": [
         {
           "updated": "2026-12-28T08:17:34.116631+00:00",
           "items": [
             {
-              "name": "Canne des flammes ",
+              "name": "Canne des flammes",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/98/98cd39390a64fd274e7c8aa9ebc424df25832b86.png?n7.58",
               "ilvl": 95,
-              "category": "Arme à deux mains d'élémentaliste"
+              "category": "Arme à deux mains d'élémentaliste",
+              "hq": true
             },
             {
               "name": "Corolle du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d445f5d6e96d983ec9a8f1604b9c9cfaf95db975.png?n7.58",
               "ilvl": 90,
-              "category": "Tête"
+              "category": "Tête",
+              "hq": false
             },
             {
               "name": "Aube du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ab/ab271294fcea94ae954f5ee65feae2e8896238f5.png?n7.58",
               "ilvl": 90,
-              "category": "Torse"
+              "category": "Torse",
+              "hq": false
             },
             {
               "name": "Manchettes du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/91/914e321d2bcddb321ca8f34aba40fb47950b0dd3.png?n7.58",
               "ilvl": 90,
-              "category": "Mains"
+              "category": "Mains",
+              "hq": false
             },
             {
               "name": "Femoralia du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/306c20eefed90b071ee79ac19d8395fd4e76b0aa.png?n7.58",
               "ilvl": 90,
-              "category": "Jambes"
+              "category": "Jambes",
+              "hq": false
             },
             {
               "name": "Bottillons du clergé",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d883f24471aade9a26c044aff824c44faa60e988.png?n7.58",
               "ilvl": 90,
-              "category": "Pieds"
+              "category": "Pieds",
+              "hq": false
             },
             {
               "name": "Boucle d'oreille de Halone",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
               "ilvl": 690,
-              "category": "Boucle d'oreille"
+              "category": "Boucle d'oreille",
+              "hq": false
             },
             {
               "name": "Ras de cou en lapis-lazuli éthéréen",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d9/d9c2e938c884a4a6a1ef79607459fa3572a81a1c.png?n7.58",
               "ilvl": 28,
-              "category": "Collier"
+              "category": "Collier",
+              "hq": false
             },
             {
               "name": "Garde-poignets de l'aube",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/3045fdb81024b76b4125b23bc2ca9385d4b90d8a.png?n7.58",
               "ilvl": 18,
-              "category": "Bracelet"
+              "category": "Bracelet",
+              "hq": false
             },
             {
-              "name": "Bague de soigneur en agate ",
+              "name": "Bague de soigneur en agate",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
               "ilvl": 115,
-              "category": "Bague"
+              "category": "Bague",
+              "hq": true
             },
             {
-              "name": "Bague de soigneur en agate ",
+              "name": "Bague de soigneur en agate",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
               "ilvl": 115,
-              "category": "Bague"
+              "category": "Bague",
+              "hq": true
             },
             {
               "name": "Cristal de mage blanc",
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5b/5bba45bb594ba53899f5cefdded1c4bb7da208b0.png?n7.58",
               "ilvl": 30,
-              "category": "Cristal d'âme"
+              "category": "Cristal d'âme",
+              "hq": false
             }
           ]
         }
       ]
     }
   },
-  "gear_status": "Équipement enregistré : Mage blanc"
+  "gear_status": "Équipement enregistré : Mage blanc",
+  "recentChanges": [
+    {
+      "kind": "level",
+      "job": "Botaniste",
+      "from": 40,
+      "to": 46,
+      "updated": "2026-12-28T23:02:13.438578+00:00"
+    },
+    {
+      "kind": "gear",
+      "job": "Mage blanc",
+      "updated": "2026-12-28T23:02:13.438578+00:00",
+      "items": 12
+    }
+  ],
+  "privacy": {
+    "profile": "public",
+    "jobs": "public",
+    "gear": "public",
+    "freeCompany": "unknown",
+    "grandCompany": "unknown",
+    "title": "unknown"
+  }
 }

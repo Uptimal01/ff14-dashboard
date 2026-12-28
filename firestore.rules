@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validProfile(p) { return p in ['profil1', 'profil2', 'profil3']; }
+    function owner(p) {
+      return signedIn() && validProfile(p)
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.profilId == p;
+    }
+    // Seul l'administrateur Firebase crée ou modifie ces associations via la console.
+    match /members/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /players/{p} {
+      function manualOnly(d) {
+        return d.keys().hasOnly(['displayName','accent','portraitUrl','note','goalLevel',
+          'daily','weekly','gil','poetics','goals','custom','mounts','minions',
+          'gearNotes','manualLevels','hiddenSections','hiddenJobs'])
+          && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80))
+          && (!('accent' in d) || (d.accent is string && d.accent.matches('^#[0-9a-fA-F]{6}$')))
+          && (!('portraitUrl' in d) || (d.portraitUrl is string && d.portraitUrl.size() <= 500 && (d.portraitUrl == '' || d.portraitUrl.matches('^https://.+'))))
+          && (!('note' in d) || (d.note is string && d.note.size() <= 1000))
+          && (!('goalLevel' in d) || (d.goalLevel is int && d.goalLevel >= 1 && d.goalLevel <= 100))
+          && (!('gil' in d) || (d.gil is int && d.gil >= 0 && d.gil <= 999999999999))
+          && (!('poetics' in d) || (d.poetics is int && d.poetics >= 0 && d.poetics <= 2000))
+          && (!('daily' in d) || (d.daily is map && d.daily.keys().hasOnly(['key','done']) && d.daily.key is int && d.daily.done is list && d.daily.done.size() <= 8 && d.daily.done.hasOnly([0,1,2,3,4,5,6,7])))
+          && (!('weekly' in d) || (d.weekly is map && d.weekly.keys().hasOnly(['key','done']) && d.weekly.key is int && d.weekly.done is list && d.weekly.done.size() <= 3 && d.weekly.done.hasOnly([0,1,2])))
+          && (!('goals' in d) || (d.goals is list && d.goals.size() <= 40))
+          && (!('custom' in d) || (d.custom is list && d.custom.size() <= 200))
+          && (!('mounts' in d) || (d.mounts is list && d.mounts.size() <= 500))
+          && (!('minions' in d) || (d.minions is list && d.minions.size() <= 500))
+          && (!('gearNotes' in d) || (d.gearNotes is map && d.gearNotes.size() <= 40))
+          && (!('manualLevels' in d) || (d.manualLevels is map && d.manualLevels.size() <= 40))
+          && (!('hiddenSections' in d) || (d.hiddenSections is list && d.hiddenSections.hasOnly(['missions','jobs','mounts','minions','gear'])))
+          && (!('hiddenJobs' in d) || (d.hiddenJobs is list && d.hiddenJobs.size() <= 40));
+      }
+      allow get: if owner(p);
+      allow create, update: if owner(p) && manualOnly(request.resource.data);
+      allow list, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
