@@ -1,27 +1,291 @@
 {
   "profilId": "profil2",
-  "lodestoneId": "",
-  "syncStatus": "non_configure",
-  "lastChecked": "2026-12-28T23:02:22.973287+00:00",
-  "updated": null,
-  "name": "",
-  "world": "",
-  "portrait": "",
-  "activeJob": null,
+  "lodestoneId": "63153706",
+  "syncStatus": "ok",
+  "lastChecked": "2026-12-28T23:26:31.524134+00:00",
+  "updated": "2026-12-28T23:26:31.524134+00:00",
+  "name": "Isolde Montclair",
+  "world": "Sargatanas [Aether]",
+  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798499737",
+  "activeJob": "Paladin",
   "averageIlvl": null,
   "freeCompany": null,
   "grandCompany": null,
-  "title": null,
-  "jobs": {},
-  "gear_by_job": {},
-  "gear_status": "Aucune collecte",
-  "recentChanges": [],
+  "title": "Le Flambeur",
+  "jobs": {
+    "Paladin": 51,
+    "Surineur": 6,
+    "Samouraï": 50,
+    "Mage rouge": 50,
+    "Forgeron": 14,
+    "Armurier": 6,
+    "Orfèvre": 41,
+    "Mineur": 45,
+    "Botaniste": 43
+  },
+  "gear_by_job": {
+    "Paladin": {
+      "items": [
+        {
+          "name": "Épée antique",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/97/977390528175b27743a6c33cf5bc7f58417a572b.png?n7.58",
+          "ilvl": 43,
+          "category": "Arme de gladiateur",
+          "slot": 0,
+          "slotName": "Arme principale",
+          "hq": false
+        },
+        {
+          "name": "Couronnette de bravoure",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/cd/cd1e20db23aebe401e7b9927bbc702d2d4aff12a.png?n7.58",
+          "ilvl": 90,
+          "category": "Tête",
+          "slot": 2,
+          "slotName": "Tête",
+          "hq": false
+        },
+        {
+          "name": "Surcot de bravoure",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/24/24f6eb1a69844e7536d74f9bbfdc5de64501aa4a.png?n7.58",
+          "ilvl": 90,
+          "category": "Torse",
+          "slot": 3,
+          "slotName": "Torse",
+          "hq": false
+        },
+        {
+          "name": "Brassards de bravoure",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/45/458bb72611157fba30f8d4629d3bcbfe8d139601.png?n7.58",
+          "ilvl": 90,
+          "category": "Mains",
+          "slot": 4,
+          "slotName": "Mains",
+          "hq": false
+        },
+        {
+          "name": "Cuissots de bravoure",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/03/03111143e206610a022c9837ca9413230b3ad315.png?n7.58",
+          "ilvl": 90,
+          "category": "Jambes",
+          "slot": 6,
+          "slotName": "Jambes",
+          "hq": false
+        },
+        {
+          "name": "Tumelières de bravoure",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0d/0d0d73bb26d89657d1e3dd9941c27cadee32a1d9.png?n7.58",
+          "ilvl": 90,
+          "category": "Pieds",
+          "slot": 7,
+          "slotName": "Pieds",
+          "hq": false
+        },
+        {
+          "name": "Bouclier Canopus de Dzemael",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/23/2307ffc396506acead7d2ccaef0a6c385814302f.png?n7.58",
+          "ilvl": 43,
+          "category": "Bouclier",
+          "slot": 1,
+          "slotName": "Arme secondaire",
+          "hq": false
+        },
+        {
+          "name": "Boucle d'oreille de Halone",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+          "ilvl": 690,
+          "category": "Boucle d'oreille",
+          "slot": 8,
+          "slotName": "Boucles d’oreilles",
+          "hq": false
+        },
+        {
+          "name": "Ruban de protecteur en étoffe arc-en-ciel",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/42/429b77d5adc9bca2c87e44b8b99bf86dafb43f39.png?n7.58",
+          "ilvl": 115,
+          "category": "Collier",
+          "slot": 9,
+          "slotName": "Collier",
+          "hq": true
+        },
+        {
+          "name": "Gourmettes en or rose",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5f/5fb79315313267ff3938ca3a2dc8301aaf8b98f7.png?n7.58",
+          "ilvl": 70,
+          "category": "Bracelet",
+          "slot": 10,
+          "slotName": "Bracelets",
+          "hq": true
+        },
+        {
+          "name": "Bague d'attaquant en agate",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/03/037fce5655b40ea2026fa904501e2a22f777f7f6.png?n7.58",
+          "ilvl": 115,
+          "category": "Bague",
+          "slot": 11,
+          "slotName": "Bague 1",
+          "hq": false
+        },
+        {
+          "name": "Bague en topaze",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/09/0936d8f0224188dbcd6132a1761d662b8186a6c1.png?n7.58",
+          "ilvl": 90,
+          "category": "Bague",
+          "slot": 12,
+          "slotName": "Bague 2",
+          "hq": true
+        },
+        {
+          "name": "Cristal de paladin",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e3/e3d97bf973187d1fe29f210f31a98136103d8d4b.png?n7.58",
+          "ilvl": 30,
+          "category": "Cristal d'âme",
+          "slot": 13,
+          "slotName": "Cristal de job",
+          "hq": false
+        }
+      ],
+      "updated": "2026-12-28T23:26:31.524134+00:00",
+      "history": [
+        {
+          "updated": "2026-12-28T23:26:31.524134+00:00",
+          "items": [
+            {
+              "name": "Épée antique",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/97/977390528175b27743a6c33cf5bc7f58417a572b.png?n7.58",
+              "ilvl": 43,
+              "category": "Arme de gladiateur",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": false
+            },
+            {
+              "name": "Couronnette de bravoure",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/cd/cd1e20db23aebe401e7b9927bbc702d2d4aff12a.png?n7.58",
+              "ilvl": 90,
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
+            },
+            {
+              "name": "Surcot de bravoure",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/24/24f6eb1a69844e7536d74f9bbfdc5de64501aa4a.png?n7.58",
+              "ilvl": 90,
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
+            },
+            {
+              "name": "Brassards de bravoure",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/45/458bb72611157fba30f8d4629d3bcbfe8d139601.png?n7.58",
+              "ilvl": 90,
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
+            },
+            {
+              "name": "Cuissots de bravoure",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/03/03111143e206610a022c9837ca9413230b3ad315.png?n7.58",
+              "ilvl": 90,
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
+            },
+            {
+              "name": "Tumelières de bravoure",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0d/0d0d73bb26d89657d1e3dd9941c27cadee32a1d9.png?n7.58",
+              "ilvl": 90,
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
+            },
+            {
+              "name": "Bouclier Canopus de Dzemael",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/23/2307ffc396506acead7d2ccaef0a6c385814302f.png?n7.58",
+              "ilvl": 43,
+              "category": "Bouclier",
+              "slot": 1,
+              "slotName": "Arme secondaire",
+              "hq": false
+            },
+            {
+              "name": "Boucle d'oreille de Halone",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+              "ilvl": 690,
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "hq": false
+            },
+            {
+              "name": "Ruban de protecteur en étoffe arc-en-ciel",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/42/429b77d5adc9bca2c87e44b8b99bf86dafb43f39.png?n7.58",
+              "ilvl": 115,
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": true
+            },
+            {
+              "name": "Gourmettes en or rose",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5f/5fb79315313267ff3938ca3a2dc8301aaf8b98f7.png?n7.58",
+              "ilvl": 70,
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": true
+            },
+            {
+              "name": "Bague d'attaquant en agate",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/03/037fce5655b40ea2026fa904501e2a22f777f7f6.png?n7.58",
+              "ilvl": 115,
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": false
+            },
+            {
+              "name": "Bague en topaze",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/09/0936d8f0224188dbcd6132a1761d662b8186a6c1.png?n7.58",
+              "ilvl": 90,
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": true
+            },
+            {
+              "name": "Cristal de paladin",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e3/e3d97bf973187d1fe29f210f31a98136103d8d4b.png?n7.58",
+              "ilvl": 30,
+              "category": "Cristal d'âme",
+              "slot": 13,
+              "slotName": "Cristal de job",
+              "hq": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "gear_status": "Équipement enregistré : Paladin",
+  "recentChanges": [
+    {
+      "kind": "gear",
+      "job": "Paladin",
+      "updated": "2026-12-28T23:26:31.524134+00:00",
+      "items": 13
+    }
+  ],
   "privacy": {
-    "profile": "unknown",
-    "jobs": "unknown",
-    "gear": "unknown",
+    "profile": "public",
+    "jobs": "public",
+    "gear": "public",
     "freeCompany": "unknown",
     "grandCompany": "unknown",
-    "title": "unknown"
+    "title": "public"
   }
 }
