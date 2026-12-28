@@ -1,0 +1,13 @@
+{
+  "name": "Nululupa Tatalupa",
+  "world": "Sargatanas [Aether]",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798443466",
+  "jobs": {
+    "Mage blanc": 50,
+    "Samouraï": 50,
+    "Menuisier": 14,
+    "Botaniste": 40,
+    "": 50
+  },
+  "updated": "2026-12-28T07:53:32.467276+00:00"
+}
