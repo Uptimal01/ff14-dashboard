@@ -5,8 +5,8 @@
     "name": "Nululupa Tatalupa",
     "world": "Sargatanas [Aether]",
     "syncStatus": "ok",
-    "lastChecked": "2026-12-28T19:14:02.423085+00:00",
-    "updated": "2026-12-28T19:14:02.423085+00:00"
+    "lastChecked": "2026-12-28T23:02:13.438578+00:00",
+    "updated": "2026-12-28T23:02:13.438578+00:00"
   },
   "profil2": {
     "profilId": "profil2",
@@ -14,7 +14,7 @@
     "name": "",
     "world": "",
     "syncStatus": "non_configure",
-    "lastChecked": null,
+    "lastChecked": "2026-12-28T23:02:22.973287+00:00",
     "updated": null
   },
   "profil3": {
@@ -23,7 +23,7 @@
     "name": "",
     "world": "",
     "syncStatus": "non_configure",
-    "lastChecked": null,
+    "lastChecked": "2026-12-28T23:02:22.973473+00:00",
     "updated": null
   }
 }
