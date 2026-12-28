@@ -17,7 +17,7 @@ for li in j.select('.character__job li, .character__job__list li'):
 # Some layouts use a job icon with an alt label instead of a name element.
 for li in j.select('li'):
     level=txt(li,'.character__job__level'); im=li.select_one('img[alt]')
-    if im and re.fullmatch(r'\d+',level): jobs.setdefault(im['alt'],int(level))
+    if im and im.get('alt','').strip() and re.fullmatch(r'\d+',level): jobs.setdefault(im['alt'].strip(),int(level))
 if not jobs: raise RuntimeError('Niveaux introuvables : vérifier les sélecteurs Lodestone')
 data={'name':name,'world':world,'portrait':portrait.get('src','') if portrait else '', 'jobs':jobs,'updated':datetime.now(timezone.utc).isoformat()}
 # Preserve previous snapshots when the current job or equipment cannot be identified.
@@ -34,9 +34,24 @@ for el in s.select('.character__class__name, .character__class__icon, .character
     labels.append(el.get_text(' ',strip=True))
     for im in el.select('img'):
         labels.extend([im.get('alt',''),im.get('title','')])
+# Match the active job icon to the class/job page, not an empty alt label.
+from urllib.parse import urlsplit
+current=s.select_one('.character__class_icon img, .character__class__icon img')
+def icon_key(im):
+    return urlsplit(im.get('src','')).path if im else ''
+key=icon_key(current)
 active=[]
-for n in jobs:
-    if any(re.search(r'(?<!\w)'+re.escape(norm(n))+r'(?!\w)',norm(label)) for label in labels): active.append(n)
+if key:
+    for li in j.select('li'):
+        if not any(icon_key(im)==key for im in li.select('img')): continue
+        n=txt(li,'.character__job__name')
+        if n in jobs: active.append(n)
+        else:
+            active.extend(im.get('alt','').strip() for im in li.select('img[alt]') if im.get('alt','').strip() in jobs)
+active=list(dict.fromkeys(active))
+if not active:
+    active=[n for n in jobs if n.strip() and any(re.search(r'(?<!\w)'+re.escape(norm(n))+r'(?!\w)',norm(label)) for label in labels)]
+print('Classes actives détectées :',repr(active))
 items=[]
 slots={0:'Arme principale',1:'Arme secondaire',2:'Tête',3:'Torse',4:'Mains',6:'Jambes',7:'Pieds',8:'Boucles d’oreilles',9:'Collier',10:'Bracelets',11:'Bague',12:'Bague',13:'Cristal de job'}
 links=s.select('.character__view [data-lazy_load_url*="/equipment/tooltip/"]')
@@ -71,3 +86,4 @@ else:
     data['gear_status']='Équipement non identifié : '+str(len(active))+' classe(s), '+str(len(items))+' objet(s). Anciennes données conservées.'
 print(data['gear_status'])
 Path('character.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
+
