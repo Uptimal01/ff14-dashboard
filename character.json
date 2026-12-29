@@ -2,11 +2,11 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T19:27:59.272078+00:00",
-  "updated": "2026-12-29T19:27:59.272078+00:00",
+  "lastChecked": "2026-12-29T19:44:30.997838+00:00",
+  "updated": "2026-12-29T19:44:30.997838+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798569651",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798573251",
   "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": null,
@@ -82,6 +82,7 @@
           "category": "Boucle d'oreille",
           "slot": 8,
           "slotName": "Boucles d’oreilles",
+          "adaptiveIlvl": true,
           "hq": false
         },
         {
@@ -130,7 +131,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T19:27:59.272078+00:00",
+      "updated": "2026-12-29T19:44:30.997838+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:02:13.438578+00:00",
@@ -196,7 +197,8 @@
               "category": "Boucle d'oreille",
               "slot": 8,
               "slotName": "Boucles d’oreilles",
-              "hq": false
+              "hq": false,
+              "adaptiveIlvl": true
             },
             {
               "name": "Ras de cou en lapis-lazuli éthéréen",
@@ -295,7 +297,8 @@
               "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
               "ilvl": 690,
               "category": "Boucle d'oreille",
-              "hq": false
+              "hq": false,
+              "adaptiveIlvl": true
             },
             {
               "name": "Ras de cou en lapis-lazuli éthéréen",
@@ -1078,8 +1081,8 @@
       }
     ],
     "pages": 2,
-    "lastChecked": "2026-12-29T19:28:08.410537+00:00",
-    "updated": "2026-12-29T19:28:09.444684+00:00"
+    "lastChecked": "2026-12-29T19:44:39.371679+00:00",
+    "updated": "2026-12-29T19:44:40.637287+00:00"
   },
   "progressHistory": [
     {
@@ -1117,8 +1120,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/da/daf6fbcad9e67beff7759bc99eeef1571cfdd318.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T19:28:07.870236+00:00",
-      "updated": "2026-12-29T19:28:08.144658+00:00"
+      "lastChecked": "2026-12-29T19:44:38.898276+00:00",
+      "updated": "2026-12-29T19:44:39.147156+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1170,8 +1173,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T19:28:08.144677+00:00",
-      "updated": "2026-12-29T19:28:08.410500+00:00"
+      "lastChecked": "2026-12-29T19:44:39.147174+00:00",
+      "updated": "2026-12-29T19:44:39.371644+00:00"
     }
   },
   "privacy": {
