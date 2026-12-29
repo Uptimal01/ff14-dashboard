@@ -25,7 +25,7 @@ const guideCatalog=Array.isArray(globalThis.FF14_GUIDES)?globalThis.FF14_GUIDES:
 const guideById=new Map(guideCatalog.map(g=>[g.id,g]));
 const defaultGuideIds={daily:['roulette-leveling','roulette-high','roulette-msq','gc-supply','retainers','allied-overview','leves','story'],weekly:['challenge-log','mega-cactpot','khloe']};
 let selectedGuideId=null,guideReturnPage=null;
-let collectionCatalog={},catalogPages={mounts:0,minions:0};
+let collectionCatalog={},catalogPages={mounts:0,minions:0},achievementPage=0;
 const jobs={"Combat":["Paladin","Guerrier","Chevalier noir","Pistosabreur","Mage blanc","Érudit","Astromancien","Sage","Moine","Chevalier dragon","Ninja","Samouraï","Faucheur","Vipère","Barde","Machiniste","Danseur","Mage noir","Invocateur","Mage rouge","Pictomancien","Mage bleu"],
 "Artisanat":["Menuisier","Forgeron","Armurier","Orfèvre","Tanneur","Couturier","Alchimiste","Cuisinier"],"Récolte":["Mineur","Botaniste","Pêcheur"]};
 const allJobs=Object.values(jobs).flat();
@@ -561,22 +561,87 @@ function fillSelect(select,names,preferred){
   const previous=select.value;select.replaceChildren();for(const name of names){const option=el('option',name);option.value=name;select.append(option);}
   if(names.includes(previous))select.value=previous;else if(names.includes(preferred))select.value=preferred;
 }
+const achievementDateFormat=new Intl.DateTimeFormat('fr-CA',{dateStyle:'medium'});
+function readAchievementDate(x){
+  const iso=str(x?.obtainedAt,40),day=str(x?.obtainedDate,10);
+  if(/^\d{4}-\d{2}-\d{2}T/.test(iso)&&Number.isFinite(Date.parse(iso)))return {date:achievementDateFormat.format(new Date(iso)),order:iso};
+  if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day)))return {date:day,order:day};
+  return {date:'',order:''};
+}
+function achievementLabel(x){
+  let name=str(x?.name,240).trim().replace(/^[-–]\s*/,''),category=str(x?.category,100).trim();
+  const match=name.match(/^Haut fait\s+(.+?)\s+["“«]\s*(.+?)\s*["”»]\s+accompli[.!]?$/i);
+  if(match&&!category){category=match[1].trim();name=match[2].trim();}
+  return {name,category};
+}
+const validAchievementNumber=v=>Number.isSafeInteger(v)&&v>=0&&v<=1000000?v:null;
 function officialAchievements(pid=profile){
   const d=remote[pid]||{},a=asObject(d.achievements),status=Object.hasOwn(collectionLabels,a.status)?a.status:d.lodestoneId?'pending':'not_configured';
-  const items=[],seen=new Set();if(['ok','incomplete'].includes(status))for(const x of cap(a.items,3000)){
-    if(!/^\d+$/.test(x?.id||'')||seen.has(x.id)||!str(x.name,240))continue;seen.add(x.id);items.push({id:x.id,name:str(x.name,240),icon:collectionImage(x.icon)});
+  const items=[],seen=new Set(),available=['ok','incomplete'].includes(status);
+  if(available)for(const x of cap(a.items,10000)){
+    const label=achievementLabel(x);
+    if(!/^\d+$/.test(x?.id||'')||seen.has(String(x.id))||!label.name)continue;
+    seen.add(String(x.id));items.push({id:String(x.id),...label,...readAchievementDate(x),icon:collectionImage(x.icon)});
   }
-  return {status,items,total:status==='ok'&&a.total===items.length?a.total:null,updated:a.updated,pages:a.pages};
+  const reportedTotal=available?validAchievementNumber(a.reportedTotal):null,points=available?validAchievementNumber(a.points):null;
+  const complete=status==='ok'&&a.total===items.length&&(reportedTotal===null||reportedTotal===items.length);
+  return {status,items,total:complete?items.length:null,reportedTotal,points,complete,updated:a.updated,pages:a.pages};
 }
+function compareAchievements(a,b){
+  if(!a.complete||!b.complete)return null;
+  const l=new Map(a.items.map(x=>[x.id,x])),r=new Map(b.items.map(x=>[x.id,x]));
+  const rows=[...new Set([...l.keys(),...r.keys()])].map(id=>{
+    const left=l.get(id),right=r.get(id),item=left||right;
+    return {...item,category:left?.category||right?.category||'',icon:left?.icon||right?.icon||'',side:left&&right?'common':left?'left':'right',left,right,order:[left?.order||'',right?.order||''].sort().pop()};
+  });
+  return {rows,common:rows.filter(x=>x.side==='common').length,left:rows.filter(x=>x.side==='left').length,right:rows.filter(x=>x.side==='right').length};
+}
+function achievementMetric(label,value){const tile=el('div','','collection-metric');tile.append(el('strong',value===null?'—':number.format(value)),el('span',label));return tile;}
 function renderAchievements(){
-  const a=officialAchievements(),q=normalize($('achievementSearch').value),box=$('achievementList'),link=$('achievementLink'),lid=data().lodestoneId||'';
-  $('achievementStatus').textContent=a.status==='private'?'Hauts faits privés sur le Lodestone.':a.status==='incomplete'?'Collecte partielle : '+a.items.length+' hauts faits vérifiés (total inconnu).':a.status==='ok'?a.total+' hauts faits relevés.':collectionLabels[a.status]+'. Les données manquantes ne valent pas zéro.';
+  const a=officialAchievements(),q=normalize($('achievementSearch').value),box=$('achievementList'),link=$('achievementLink'),lid=data().lodestoneId||'',other=$('achievementCompare');
+  const valid=profileIds.filter(p=>p!==profile&&/^\d+$/.test(remote[p]?.lodestoneId||''));
+  if(other.dataset.pid!==profile)achievementPage=0;
+  const before=other.dataset.pid===profile?other.value:'';other.replaceChildren();
+  const no=el('option','Aucune comparaison');no.value='';other.append(no);
+  for(const pid of valid){const option=el('option',labelFor(pid));option.value=pid;other.append(option);}
+  other.value=valid.includes(before)?before:'';other.dataset.pid=profile;
+  const pidB=other.value,b=pidB?officialAchievements(pidB):null,comp=b?compareAchievements(a,b):null;
+  const stats=$('achievementMetrics');stats.replaceChildren();
+  stats.append(achievementMetric('Hauts faits '+(a.complete?'relevés':'annoncés'),a.total??a.reportedTotal),achievementMetric('Points officiels',a.points));
+  const summary=$('achievementCompareSummary');summary.replaceChildren();
+  if(b){
+    stats.append(achievementMetric('Points · '+labelFor(pidB),b.points));
+    if(comp){for(const [label,value] of [['En commun',comp.common],['Seulement '+labelFor(profile),comp.left],['Seulement '+labelFor(pidB),comp.right]])summary.append(achievementMetric(label,value));}
+    else summary.append(el('p','Comparaison indisponible : les deux historiques doivent être publics et complets. '+labelFor(pidB)+' : '+collectionLabels[b.status]+'.','note'));
+  }
+  $('achievementStatus').textContent=a.status==='private'?'Hauts faits privés ou non publics sur le Lodestone.':a.status==='incomplete'?'Collecte partielle : '+a.items.length+' hauts faits vérifiés'+(a.reportedTotal!==null?' sur '+a.reportedTotal:' (total inconnu)')+'.':a.complete?number.format(a.total)+' hauts faits relevés.':collectionLabels[a.status]+'. Les données manquantes ne valent pas zéro.';
   if(a.updated)$('achievementStatus').textContent+=' · '+formatDate(a.updated);
   link.hidden=!/^\d+$/.test(lid);if(!link.hidden)link.href='https://fr.finalfantasyxiv.com/lodestone/character/'+lid+'/achievement/';
-  box.replaceChildren();const filtered=a.items.filter(x=>!q||normalize(x.name).includes(q));
-  $('achievementCount').textContent=filtered.length+' résultat(s) vérifié(s)';
-  for(const x of filtered){let row=el('div','','achievement-row'),aLink=safeLink(x.name,'https://fr.finalfantasyxiv.com/lodestone/character/'+lid+'/achievement/detail/'+x.id+'/');row.append(collectionArt(x.icon,'achievements'),aLink);box.append(row);}
-  if(!filtered.length)box.append(el('p',a.items.length?'Aucun haut fait ne correspond à cette recherche.':'Aucun haut fait vérifié à afficher.','empty'));
+  const side=$('achievementSide');side.disabled=!comp;if(!comp)side.value='all';
+  const rows=comp?comp.rows:a.items.map(x=>({...x,side:'left',left:x}));
+  const cats=$('achievementCategory'),previous=cats.value||'all',types=[...new Set(rows.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  cats.replaceChildren();const all=el('option','Toutes les catégories');all.value='all';cats.append(all);
+  for(const c of types){const o=el('option',c+' ('+rows.filter(x=>x.category===c).length+')');o.value=c;cats.append(o);}
+  if(rows.some(x=>!x.category)){const o=el('option','Non renseignée');o.value='unknown';cats.append(o);}
+  cats.value=previous==='unknown'&&rows.some(x=>!x.category)||types.includes(previous)?previous:'all';
+  const category=cats.value,ownership=side.value||'all',sort=$('achievementSort').value||'recent';
+  const filtered=rows.filter(x=>(category==='all'||category==='unknown'&&!x.category||x.category===category)&&(ownership==='all'||x.side===ownership)&&(!q||normalize(x.name+' '+x.category).includes(q)));
+  filtered.sort((x,y)=>sort==='name'?x.name.localeCompare(y.name,'fr'):sort==='category'?x.category.localeCompare(y.category,'fr')||x.name.localeCompare(y.name,'fr'):(y.order||'').localeCompare(x.order||''));
+  const maxPage=Math.max(0,Math.ceil(filtered.length/50)-1);achievementPage=Math.min(achievementPage,maxPage);const first=achievementPage*50;
+  $('achievementPrev').disabled=first===0;$('achievementNext').disabled=achievementPage>=maxPage;
+  $('achievementCount').textContent=filtered.length+' résultat(s) vérifié(s)'+(filtered.length?' · '+(first+1)+'–'+Math.min(first+50,filtered.length):'');
+  box.replaceChildren();
+  for(const x of filtered.slice(first,first+50)){
+    const row=el('div','','achievement-row'),info=el('div','','achievement-info'),owner=x.side==='right'?pidB:profile,ownerLid=remote[owner]?.lodestoneId||'',title=/^\d+$/.test(ownerLid)?safeLink(x.name,'https://fr.finalfantasyxiv.com/lodestone/character/'+ownerLid+'/achievement/detail/'+x.id+'/'):el('strong',x.name);
+    info.append(title);
+    const dates=comp&&x.side==='common'?[x.left?.date?labelFor(profile)+' : '+x.left.date:'',x.right?.date?labelFor(pidB)+' : '+x.right.date:''].filter(Boolean):[x.left?.date||x.right?.date||''].filter(Boolean);
+    const meta=[x.category,...dates].filter(Boolean);
+    if(meta.length)info.append(el('small',meta.join(' · '),'achievement-meta'));
+    row.append(collectionArt(x.icon,'achievements'),info);
+    if(comp)row.append(el('small',x.side==='common'?'Commun':x.side==='left'?labelFor(profile):labelFor(pidB),'collection-tag '+x.side));
+    box.append(row);
+  }
+  if(!filtered.length)box.append(el('p',rows.length?'Aucun haut fait ne correspond à cette recherche.':'Aucun haut fait vérifié à afficher.','empty'));
 }
 function progressSamples(){
   const d=data(),series=cap(d.progressHistory,180),valid=new Map();
@@ -588,8 +653,10 @@ function renderProgress(){
     ['Niveau le plus élevé',Math.max(0,...Object.values(asObject(d.jobs)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100))||null],
     ['Classes relevées',Object.values(asObject(d.jobs)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100).length||null],
     ['Montures',officialCollection(profile,'mounts').total],['Mascottes',officialCollection(profile,'minions').total],
-    ['Hauts faits',a.total],['iLvl officiel actif',Number.isInteger(d.averageIlvl)?d.averageIlvl:null]
+    ['Hauts faits',a.total??a.reportedTotal],['Points de hauts faits',a.points],['iLvl officiel actif',Number.isInteger(d.averageIlvl)?d.averageIlvl:null]
   ];
+  const gear=asObject(d.gear_by_job)[d.activeJob],pieces=cap(gear?.items,50).filter(x=>Number.isFinite(x.ilvl)&&x.ilvl>=0);
+  if(!Number.isInteger(d.averageIlvl)&&d.privacy?.gear!=='private'&&pieces.length)metrics.push(['Moy. '+pieces.length+' objets relevés (non officielle)',Math.round(pieces.reduce((v,x)=>v+x.ilvl,0)/pieces.length)]);
   stats.replaceChildren();for(const [label,value] of metrics){const t=el('div','','progress-stat');t.append(el('small',label),el('strong',value===null?'—':number.format(value)));stats.append(t);}
   const grouped=$('progressGroups');grouped.replaceChildren();
   for(const [label,names] of Object.entries(jobs)){const levels=names.map(n=>officialJob(n,d)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100),card=el('article','','progress-group');
@@ -598,16 +665,16 @@ function renderProgress(){
     grouped.append(card);
   }
   const samples=progressSamples(),keys=new Set(samples.flatMap(s=>Object.keys(asObject(s.jobs))));
-  const common=[['mounts','Montures'],['minions','Mascottes'],['achievements','Hauts faits'],['ilvl','iLvl officiel (classe active)']];
+  const common=[['mounts','Montures'],['minions','Mascottes'],['achievements','Hauts faits'],['achievementPoints','Points de hauts faits'],['ilvl','iLvl officiel (classe active)']];
   const options=[...Array.from(keys).sort((a,b)=>a.localeCompare(b,'fr')).map(j=>['job:'+j,j]),...common];
   const before=series.dataset.pid===profile?series.value:'';
   series.replaceChildren();for(const [value,label] of options){const option=el('option',label);option.value=value;series.append(option);}
   series.value=options.some(x=>x[0]===before)?before:options.find(x=>x[0]==='job:'+d.activeJob)?.[0]||options[0]?.[0]||'mounts';series.dataset.pid=profile;
   const chart=$('historyChart'),table=$('historyTable'),note=$('historyNote'),key=series.value;
-  const privateMetric=key.startsWith('job:')?d.privacy?.jobs==='private':key==='ilvl'?d.privacy?.gear==='private':key==='achievements'?a.status==='private':officialCollection(profile,key).status==='private';
+  const privateMetric=key.startsWith('job:')?d.privacy?.jobs==='private':key==='ilvl'?d.privacy?.gear==='private':['achievements','achievementPoints'].includes(key)?a.status==='private':officialCollection(profile,key).status==='private';
   const values=(privateMetric?[]:samples).map(x=>({date:x.date,value:key.startsWith('job:')?asObject(x.jobs)[key.slice(4)]:x[key]})).filter(x=>Number.isInteger(x.value)&&x.value>=0).slice(-15);
   chart.replaceChildren();table.replaceChildren();
-  if(!values.length){note.textContent='Aucune observation pour cette mesure. L’historique se remplit à partir de la version 6.6.';chart.append(el('p','Synchronise pour enregistrer le premier point.','empty'));return;}
+  if(!values.length){note.textContent='Aucune observation pour cette mesure. L’historique se remplit à partir de la version '+(key==='achievementPoints'?'6.7.':'6.6.');chart.append(el('p','Synchronise pour enregistrer le premier point.','empty'));return;}
   const max=key.startsWith('job:')?100:Math.max(1,...values.map(x=>x.value));const delta=values[values.length-1].value-values[0].value;
   note.textContent=values.length+' observation(s) récente(s) · '+(values.length>1?'Variation '+(delta>0?'+':'')+delta:'Première observation')+' · les dates sans collecte sont omises.';
   for(const v of values){const bar=el('div','','history-column'),val=el('strong',String(v.value)),track=el('div','','history-track'),fill=el('div','','history-fill');fill.style.setProperty('--bar-height',Math.max(0,Math.min(100,100*v.value/max))+'%');track.append(fill);
@@ -946,7 +1013,7 @@ $('routineForm').onsubmit=async e=>{
 };
 $('goalForm').onsubmit=e=>{e.preventDefault();if(!hasAccess())return;const job=$('goalJob').value,target=int($('goalTarget').value,1,100,null);
   if(job&&target)savePatch({goals:[...manual.goals.filter(x=>x.job!==job),{job,target}].slice(0,40)});};
-$('export').onclick=()=>{if(hasAccess())download({version:6.6,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
+$('export').onclick=()=>{if(hasAccess())download({version:6.7,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
 $('import').onchange=async e=>{const pid=profile;try{let file=e.target.files[0];if(!file)return;let raw=JSON.parse(await file.text());if(profile!==pid||!hasAccess())throw Error('Le profil a changé.');await importManual(raw);}catch(err){setNotice(err.message||'Sauvegarde invalide.',true);}finally{e.target.value='';}};
 $('legacyExport').onclick=()=>{const raw=legacyData();if(raw)download(raw,'ff14-ancienne-sauvegarde.json');};
 $('legacyImport').onclick=()=>{if(hasAccess()&&profile==='profil1'){try{importManual(legacyData());}catch(err){setNotice(err.message,true);}}};
@@ -968,7 +1035,11 @@ for(const kind of Object.keys(collectionKinds)){
   $('catalog'+kind+'Next').onclick=()=>{catalogPages[kind]++;renderCatalog(kind);};
 }
 $('historyMetric').onchange=renderProgress;
-$('achievementSearch').oninput=renderAchievements;
+$('achievementSearch').oninput=()=>{achievementPage=0;renderAchievements();};
+for(const id of ['achievementCompare','achievementCategory','achievementSide','achievementSort'])$(id).onchange=()=>{achievementPage=0;renderAchievements();};
+$('achievementPrev').onclick=()=>{achievementPage=Math.max(0,achievementPage-1);renderAchievements();};
+$('achievementNext').onclick=()=>{achievementPage++;renderAchievements();};
+$('achievementClear').onclick=()=>{$('achievementSearch').value='';$('achievementCategory').value='all';$('achievementSide').value='all';achievementPage=0;renderAchievements();};
 renderAll();tick();setInterval(tick,1000);setInterval(pollLodestone,30000);
 let lastPeriods=groups.map(g=>period(g.id)).join(',');
 setInterval(()=>{const periods=groups.map(g=>period(g.id)).join(',');if(periods!==lastPeriods){lastPeriods=periods;renderRoutines();}},15000);

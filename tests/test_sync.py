@@ -216,4 +216,59 @@ class Upgrade66Tests(unittest.TestCase):
             self.assertEqual(d["collections"]["mounts"]["total"],3)
             self.assertEqual(d["achievements"]["status"],"unavailable")
 
+class Upgrade67Tests(unittest.TestCase):
+    def setUp(self):
+        from bs4 import BeautifulSoup
+        self.soup=lambda s:BeautifulSoup(s,"html.parser")
+    def sample(self, ids, count=3, points=25, page=1, pages=2, lid="123"):
+        # Minimal synthetic markup based on the actual Lodestone history structure.
+        entries="".join(f'<li class="entry"><a href="/lodestone/character/{lid}/achievement/detail/{i}/" class="entry__achievement"><div class="entry__achievement__item"><img src="https://lds-img.finalfantasyxiv.com/test.png"></div><div class="entry__achievement--history"><time class="entry__activity__time"><span>-</span><script>document.getElementById("foo").innerHTML = ldst_strftime(1798518600, "YMD");</script></time><p class="entry__activity__txt">Haut fait Personnage "Test {i}" accompli.</p></div></a></li>' for i in ids)
+        return self.soup(f'<div class="character__content selected" id="anchor_achievement"><p class="achievement__point">{points}</p><div class="parts__total">{count} articles</div><li class="btn__pager__current">Page {page} / {pages}</li><ul>{entries}</ul></div>')
+    def test_items_metadata_and_date(self):
+        root=self.sample([1,2])
+        state,items,pages=sync.parse_achievements(root,"123")
+        self.assertEqual(state,"ok")
+        self.assertEqual(len(items),2)
+        self.assertEqual(pages,[2])
+        self.assertEqual(items[0]["name"],"Test 1")
+        self.assertEqual(items[0]["category"],"Personnage")
+        self.assertEqual(items[0]["obtainedAt"],"2026-12-29T04:30:00+00:00")
+        self.assertEqual(sync.achievement_meta(root),{"reportedTotal":3,"points":25})
+    def test_complete_and_partial_points(self):
+        first=self.sample([1,2])
+        second=self.sample([3],page=2)
+        with patch.object(sync,"collection_page",side_effect=[first,second]),patch.object(sync.time,"sleep"):
+            c=sync.collect_achievements(None,"123")
+        self.assertEqual((c["status"],c["total"],c["reportedTotal"],c["points"]),("ok",3,3,25))
+        with patch.object(sync,"collection_page",return_value=first):
+            c=sync.collect_achievements(None,"123",page_limit=1)
+        self.assertEqual(c["status"],"incomplete")
+        self.assertIsNone(c["total"])
+        self.assertEqual(c["points"],25)
+        self.assertEqual(c["reportedTotal"],3)
+    def test_mismatch_is_not_complete(self):
+        with patch.object(sync,"collection_page",side_effect=[self.sample([1,2]),self.sample([3],count=4,page=2)]),patch.object(sync.time,"sleep"):
+            c=sync.collect_achievements(None,"123")
+        self.assertEqual(c["status"],"incomplete")
+        self.assertIsNone(c["total"])
+    def test_private_and_zero_counters(self):
+        private=self.soup('<div class="character__content selected">Vous n’avez pas accès à cette page.</div>')
+        with patch.object(sync,"collection_page",return_value=private):
+            c=sync.collect_achievements(None,"123")
+        self.assertEqual(c["status"],"private")
+        self.assertIsNone(c["points"])
+        with patch.object(sync,"collection_page",return_value=self.sample([],count=0,points=0,page=1,pages=1)):
+            c=sync.collect_achievements(None,"123")
+        self.assertEqual((c["status"],c["points"],c["total"]),("ok",0,0))
+    def test_points_history_privacy(self):
+        old={"progressHistory":[{"date":"2026-12-28","achievementPoints":20,"achievements":2}]}
+        d={**sync.empty("profil1","123"),"syncStatus":"ok","achievements":{"status":"incomplete","total":None,"points":25}}
+        with patch.object(sync,"now",return_value="2026-12-29T20:00:00+00:00"):
+            history=sync.progress_history(d,old)
+            self.assertEqual(history[-1]["achievementPoints"],25)
+            self.assertNotIn("achievements",history[-1])
+            d["achievements"]={"status":"private","points":None}
+            history=sync.progress_history(d,old)
+            self.assertTrue(all("achievementPoints" not in x for x in history))
+
 if __name__ == "__main__": unittest.main()

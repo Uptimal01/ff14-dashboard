@@ -44,7 +44,7 @@ def empty_collection(status="pending", checked=None):
     return {"status":status,"total":None,"items":[],"lastChecked":checked,"updated":None}
 
 def empty_achievements(status="pending", checked=None):
-    return {"status":status,"total":None,"items":[],"pages":0,"lastChecked":checked,"updated":None}
+    return {"status":status,"total":None,"reportedTotal":None,"points":None,"items":[],"pages":0,"lastChecked":checked,"updated":None}
 
 def empty(pid, lid):
     return dict(profilId=pid, lodestoneId=lid, syncStatus="non_configure" if not lid else "erreur_cache",
@@ -340,64 +340,109 @@ def refresh_catalog(s):
             result[kind]={**prior,"status":"cache" if prior.get("items") else "unavailable"}
     write(path,result)
 
+def achievement_meta(root):
+    """Counters taken from the actual history screen, not calculated from points or pages."""
+    content=root.select_one("#anchor_achievement, .character__content.selected, .character__content")
+    if not content:return {"reportedTotal":None,"points":None}
+    def num(selector):
+        node=content.select_one(selector)
+        if not node:return None
+        m=re.fullmatch(r"([0-9][0-9\s,.\u202f]*)\s*(?:articles?|items?)?",node.get_text(" ",strip=True),re.I)
+        if not m:return None
+        value=re.sub(r"[\s,.]", "",m.group(1))
+        n=int(value) if value.isdigit() else -1
+        return n if 0<=n<=1000000 else None
+    return {"reportedTotal":num(".parts__total"),"points":num(".achievement__point")}
+
+def achievement_details(a):
+    label_node=a.select_one(".entry__activity__txt")
+    label=(label_node or a).get_text(" ",strip=True)
+    label=re.sub(r"^[-–]\s*","",label).strip()
+    if not label:label=a.parent.get_text(" ",strip=True)
+    result={"name":label[:240]}
+    # French Lodestone identifies the category and title within the activity sentence.
+    m=re.fullmatch(r'Haut fait\s+(.+?)\s+["“«]\s*(.+?)\s*["”»]\s+accompli[.!]?',label,re.I)
+    if m:
+        result["category"]=m.group(1).strip()[:100]
+        result["name"]=m.group(2).strip()[:240]
+    # The Lodestone displays its date client-side; read only the timestamp, never execute scripts.
+    time_node=a.select_one("time.entry__activity__time, time")
+    if time_node:
+        timestamp=re.search(r"ldst_strftime\(\s*(\d{9,11})\s*,",time_node.get_text(" ",strip=True)+" "+" ".join(x.get_text() for x in time_node.select("script")))
+        if timestamp:
+            try:
+                dt=datetime.fromtimestamp(int(timestamp.group(1)),timezone.utc)
+                if 2010<=dt.year<=2100:result["obtainedAt"]=dt.isoformat()
+            except (ValueError,OverflowError,OSError):pass
+        elif re.fullmatch(r"\d{4}-\d{2}-\d{2}",time_node.get("datetime","")):
+            try: result["obtainedDate"]=datetime.fromisoformat(time_node["datetime"]).date().isoformat()
+            except ValueError:pass
+    im=a.select_one("img")
+    icon=official_icon(im.get("src","")) if im else ""
+    if icon:result["icon"]=icon
+    return result
+
 def parse_achievements(root,lid):
-    """Only links belonging to the requested character's achievement feed."""
-    content=root.select_one(".character__content.selected, .character__content") or root
+    """Only public achievement links belonging to the requested character."""
+    content=root.select_one("#anchor_achievement, .character__content.selected, .character__content") or root
     base=f"{DOMAIN}/lodestone/character/{lid}/achievement/"
     message=content.get_text(" ",strip=True)
     pattern=re.compile(rf"/lodestone/character/{re.escape(lid)}/achievement/detail/(\d+)/?")
     rows={}
-    for a in root.select('a[href*="/achievement/detail/"], a[href^="detail/"]'):
+    for a in content.select('a[href*="/achievement/detail/"], a[href^="detail/"]'):
         u=urlsplit(urljoin(base,a.get("href","")))
         m=pattern.fullmatch(u.path)
         if u.scheme!="https" or u.hostname!=urlsplit(DOMAIN).hostname or not m: continue
-        if m.group(1) in rows: continue
-        label=a.get_text(" ",strip=True)
-        if not label:
-            label=a.parent.get_text(" ",strip=True)
-        if not label: continue
-        im=a.select_one("img")
-        icon=official_icon(im.get("src","")) if im else ""
-        rows[m.group(1)]={"id":m.group(1),"name":label[:240]}
-        if icon: rows[m.group(1)]["icon"]=icon
+        if m.group(1) in rows:continue
+        details=achievement_details(a)
+        if not details["name"]:continue
+        rows[m.group(1)]={"id":m.group(1),**details}
     if not rows:
-        if explicit_private(content) or re.search(r"n.a pas rendu.{0,80}public|hauts faits.{0,50}priv[ée]|not publicly|private",message,re.I):
+        if explicit_private(content) or re.search(r"n.a pas rendu.{0,80}public|hauts faits.{0,50}priv[ée]|not publicly|private|vous n.avez pas accès à cette page",message,re.I):
             return "private", [], []
+        # No fake zero on an error or markup change. Only an explicit real counter of zero is accepted.
+        if achievement_meta(root)["reportedTotal"]==0:return "ok", [], []
         return "unavailable", [], []
     pages=set()
     for a in root.select('a[href*="page="]'):
         u=urlsplit(urljoin(base,a.get("href","")))
         if u.scheme=="https" and u.hostname==urlsplit(DOMAIN).hostname and u.path.rstrip("/")==f"/lodestone/character/{lid}/achievement":
             for p in parse_qs(u.query).get("page",[]):
-                if p.isdigit() and 1<=int(p)<=10000: pages.add(int(p))
-    # Pagination may use a non-link current page indicator.
+                if p.isdigit() and 1<=int(p)<=10000:pages.add(int(p))
     for m in re.finditer(r"(?i)page\s*(\d+)\s*(?:sur|of|/)\s*(\d+)",root.get_text(" ",strip=True)):
-        if 1<=int(m.group(2))<=10000: pages.add(int(m.group(2)))
+        if 1<=int(m.group(2))<=10000:pages.add(int(m.group(2)))
     return "ok",list(rows.values()),sorted(pages)
 
 def collect_achievements(s,lid,page_limit=MAX_ACHIEVEMENT_PAGES):
     checked=now(); base=f"{DOMAIN}/lodestone/character/{lid}/achievement/"
-    rows={}; page=1; expected=1; completed=0
+    rows={}; page=1; expected=1; completed=0; meta={"reportedTotal":None,"points":None}; mismatch=False
     try:
         while page<=min(expected,page_limit):
             url=base if page==1 else base+f"?page={page}"
-            state,items,pages=parse_achievements(collection_page(s,url),lid)
-            if state=="private": return empty_achievements("private",checked)
+            root=collection_page(s,url)
+            state,items,pages=parse_achievements(root,lid)
+            if state=="private":return empty_achievements("private",checked)
             if state!="ok":
-                if page==1: return empty_achievements("unavailable",checked)
+                if page==1:return empty_achievements("unavailable",checked)
                 break
+            page_meta=achievement_meta(root)
+            if page==1:
+                meta=page_meta
+                if meta["reportedTotal"]==0 and not items:
+                    return {**empty_achievements("ok",checked),**meta,"total":0,"pages":1,"updated":now()}
+            elif any(meta[k] is not None and page_meta[k] is not None and meta[k]!=page_meta[k] for k in meta):
+                mismatch=True
             new={i["id"]:i for i in items if i["id"] not in rows}
-            if not new: break
-            rows.update(new); completed=page; expected=max([expected,*pages]); page+=1
-            if page<=min(expected,page_limit): time.sleep(0.45)
+            if not new:break
+            rows.update(new);completed=page;expected=max([expected,*pages]);page+=1
+            if page<=min(expected,page_limit):time.sleep(0.45)
         if not rows:return empty_achievements("unavailable",checked)
-        # The feed is a recent list, not a confirmed game-wide achievement total.
-        # Mark a count as complete only if pagination was exhausted.
-        status="ok" if completed==expected else "incomplete"
-        return {"status":status,"total":len(rows) if status=="ok" else None,"items":list(rows.values()),"pages":completed,"lastChecked":checked,"updated":now()}
+        full=completed==expected and not mismatch and (meta["reportedTotal"] is None or meta["reportedTotal"]==len(rows))
+        status="ok" if full else "incomplete"
+        return {"status":status,"total":len(rows) if full else None,**meta,"items":list(rows.values()),"pages":completed,"lastChecked":checked,"updated":now()}
     except Exception as exc:
         print(f"  achievements: {type(exc).__name__}")
-        if rows:return {"status":"incomplete","total":None,"items":list(rows.values()),"pages":completed,"lastChecked":checked,"updated":now()}
+        if rows:return {"status":"incomplete","total":None,**meta,"items":list(rows.values()),"pages":completed,"lastChecked":checked,"updated":now()}
         return empty_achievements("unavailable",checked)
 
 def progress_history(result,old):
@@ -417,6 +462,7 @@ def progress_history(result,old):
         if gear_privacy=="private":sample.pop("ilvl",None)
         for k in collectable:
             if current[k].get("status")=="private":sample.pop(k,None)
+        if current["achievements"].get("status")=="private":sample.pop("achievementPoints",None)
     if result.get("syncStatus")=="ok":
         date=now()[:10]
         sample=next((p for p in samples if p["date"]==date),{"date":date})
@@ -424,6 +470,8 @@ def progress_history(result,old):
         if gear_privacy=="public" and isinstance(result.get("averageIlvl"),int):sample["ilvl"]=result["averageIlvl"]
         for k in collectable:
             if allowed[k]:sample[k]=current[k]["total"]
+        points=current["achievements"].get("points")
+        if current["achievements"].get("status") in ("ok","incomplete") and isinstance(points,int) and not isinstance(points,bool) and 0<=points<=1000000:sample["achievementPoints"]=points
         samples=[p for p in samples if p["date"]!=date]+[sample]
     return sorted(samples,key=lambda p:p["date"])[-MAX_PROGRESS_DAYS:]
 
@@ -526,6 +574,7 @@ def sync_profile(pid,lid,s=None,names=None):
     if lid and s is not None and re.fullmatch(r"\d+",lid):
         try:
             result["achievements"]=collect_achievements(s,lid)
+            a=result["achievements"]; print(f"{pid}: hauts faits: {a['status']} ({len(a.get('items',[]))} relevés; points={a.get('points')})")
         except Exception as exc:
             print(f"{pid}: hauts faits indisponibles ({type(exc).__name__})")
             result["achievements"]=empty_achievements("unavailable",checked)

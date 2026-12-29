@@ -29,6 +29,10 @@ header:before{content:'';position:absolute;inset:0;pointer-events:none;backgroun
 @keyframes chart-reveal{from{transform:scaleY(.1);opacity:.25}to{transform:scaleY(1);opacity:1}}
 @media(max-width:720px){.progress-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-groups{grid-template-columns:1fr}.history-column{grid-template-rows:auto 110px auto}.catalog-row .collection-art{width:56px;height:56px;flex-basis:56px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.page,.history-fill{animation:none}nav button{transition:none}}
+/* 6.7 — Hauts faits */
+.achievement-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:16px 0}.achievement-filters .field{min-width:0;margin:0}.achievement-filters select,.achievement-filters input{width:100%;min-width:0}.achievement-info{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.achievement-meta{color:#adbbd0;font-size:12px;line-height:1.4;overflow-wrap:anywhere}.achievement-row .collection-tag{max-width:32%;flex-shrink:0}.achievement-row{min-width:0}.achievement-row a{line-height:1.4}
+@media(max-width:850px){.achievement-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.achievement-filters{grid-template-columns:1fr}.achievement-row{flex-wrap:wrap}.achievement-row .collection-tag{max-width:100%;margin-left:54px}}
 </style></head>
 <body><main>
 <nav aria-label="Navigation"><strong>✧ ÉORZÉA</strong>
@@ -125,8 +129,21 @@ header:before{content:'';position:absolute;inset:0;pointer-events:none;backgroun
 <section id="achievements" data-screen="achievements" class="page">
 <div class="section-top"><h2>Hauts faits</h2><a id="achievementLink" hidden target="_blank" rel="noopener">Voir sur le Lodestone ↗</a></div>
 <p id="achievementStatus" role="status" class="note"></p>
-<div class="toolbar"><label class="field"><span>Rechercher un haut fait</span><input id="achievementSearch" type="search" maxlength="160" placeholder="Nom ou mot-clé"></label></div>
-<p id="achievementCount" class="note"></p><div id="achievementList" class="achievement-list"></div>
+<div id="achievementMetrics" class="collection-metrics"></div>
+<div class="achievement-filters">
+<label class="field"><span>Comparer avec</span><select id="achievementCompare"><option value="">Aucune comparaison</option></select></label>
+<label class="field"><span>Rechercher</span><input id="achievementSearch" type="search" maxlength="160" placeholder="Nom ou mot-clé"></label>
+<label class="field"><span>Catégorie</span><select id="achievementCategory"><option value="all">Toutes les catégories</option></select></label>
+<label class="field"><span>Afficher</span><select id="achievementSide" disabled><option value="all">Tous</option><option value="common">En commun</option><option value="left">Seulement ce personnage</option><option value="right">Seulement l’ami</option></select></label>
+<label class="field"><span>Trier par</span><select id="achievementSort"><option value="recent">Plus récents</option><option value="name">Nom</option><option value="category">Catégorie</option></select></label>
+<button id="achievementClear" type="button">Effacer les filtres</button>
+</div>
+<div id="achievementCompareSummary" class="collection-metrics"></div>
+<div class="catalog-pagination" aria-label="Pagination des hauts faits">
+<button id="achievementPrev" type="button">Précédent</button><span id="achievementCount" class="note" role="status"></span><button id="achievementNext" type="button">Suivant</button>
+</div>
+<div id="achievementList" class="achievement-list"></div>
+<p class="note">Dates d’obtention dans ton fuseau horaire lorsqu’elles sont publiées par le Lodestone. La comparaison utilise les identifiants officiels, pas les noms.</p>
 </section>
 <section id="admin" data-screen="admin" class="page">
 <div class="admin-heading"><h2 id="adminTitle">Administration du profil</h2><button id="logout" hidden>Déconnexion</button></div>
@@ -170,5 +187,5 @@ header:before{content:'';position:absolute;inset:0;pointer-events:none;backgroun
 <section id="settings" data-screen="settings" class="page"><h2>Sauvegarde</h2><p>Exporte tes données personnelles ou importe une sauvegarde dans ton profil connecté. Les données Lodestone ne sont jamais importées dans Firestore.</p>
 <div class="toolbar"><button id="export" disabled>Exporter mon suivi</button><label class="field"><span>Importer une sauvegarde</span><input type="file" id="import" accept=".json,application/json" disabled></label></div>
 <div id="legacyBlock" hidden><h3>Ancienne sauvegarde locale</h3><p>La sauvegarde de la version 5 demeure sur cet appareil. Tu peux l'exporter ou l'importer explicitement après connexion au profil 1.</p><div class="toolbar"><button id="legacyExport">Exporter l’ancienne sauvegarde</button><button id="legacyImport" disabled>Importer vers le profil 1</button></div></div></section>
-<footer><p id="status" role="status">Les données Lodestone sont publiques ; le suivi manuel est privé par défaut et peut être partagé en lecture seule.</p>Site non officiel · Version 6.6 · Réinitialisations UTC : 15 h chaque jour, mardi 8 h.</footer>
-</main><script src="./guides.js?v=6.3"></script><script type="module" src="./app.js?v=6.6"></script></body></html>
+<footer><p id="status" role="status">Les données Lodestone sont publiques ; le suivi manuel est privé par défaut et peut être partagé en lecture seule.</p>Site non officiel · Version 6.7 · Réinitialisations UTC : 15 h chaque jour, mardi 8 h.</footer>
+</main><script src="./guides.js?v=6.3"></script><script type="module" src="./app.js?v=6.7"></script></body></html>
