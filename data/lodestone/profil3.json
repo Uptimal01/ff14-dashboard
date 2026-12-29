@@ -2,7 +2,7 @@
   "profilId": "profil3",
   "lodestoneId": "",
   "syncStatus": "non_configure",
-  "lastChecked": "2026-12-29T13:25:03.984577+00:00",
+  "lastChecked": "2026-12-29T18:54:32.796994+00:00",
   "updated": null,
   "name": "",
   "world": "",
@@ -16,6 +16,15 @@
   "gear_by_job": {},
   "gear_status": "Aucune collecte",
   "recentChanges": [],
+  "achievements": {
+    "status": "not_configured",
+    "total": null,
+    "items": [],
+    "pages": 0,
+    "lastChecked": "2026-12-29T18:54:32.796994+00:00",
+    "updated": null
+  },
+  "progressHistory": [],
   "collections": {
     "mounts": {
       "status": "not_configured",

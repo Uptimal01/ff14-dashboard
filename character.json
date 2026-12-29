@@ -2,11 +2,11 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T13:24:38.806344+00:00",
-  "updated": "2026-12-29T13:24:38.806344+00:00",
+  "lastChecked": "2026-12-29T18:54:08.708057+00:00",
+  "updated": "2026-12-29T18:54:08.708057+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798548051",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798569651",
   "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": null,
@@ -130,7 +130,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T13:24:38.806344+00:00",
+      "updated": "2026-12-29T18:54:08.708057+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:02:13.438578+00:00",
@@ -601,6 +601,27 @@
       "items": 12
     }
   ],
+  "achievements": {
+    "status": "unavailable",
+    "total": null,
+    "items": [],
+    "pages": 0,
+    "lastChecked": "2026-12-29T18:54:17.771053+00:00",
+    "updated": null
+  },
+  "progressHistory": [
+    {
+      "date": "2026-12-29",
+      "jobs": {
+        "Mage blanc": 50,
+        "Samouraï": 50,
+        "Menuisier": 15,
+        "Botaniste": 50
+      },
+      "mounts": 3,
+      "minions": 9
+    }
+  ],
   "collections": {
     "mounts": {
       "status": "ok",
@@ -608,19 +629,22 @@
       "items": [
         {
           "id": "9045c5c5d5d181ee495f0e76af07d6d93c9f0f13",
-          "name": "Chocobo destrier"
+          "name": "Chocobo destrier",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e6/e6cd1b44f2e625546c0a4c4ee9dff3de07b02082.png?n7.58"
         },
         {
           "id": "baff890a6ce1e7bda6dbfa0780d465ed754ed014",
-          "name": "Traîneau des étoiles"
+          "name": "Traîneau des étoiles",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e2/e23ffa8fe670473b84815fbc1d2007f3fbc7f7f0.png?n7.58"
         },
         {
           "id": "d698a08621f7cc4601a16514baff77f9c87a72b5",
-          "name": "Loup de l'ombre"
+          "name": "Loup de l'ombre",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/da/daf6fbcad9e67beff7759bc99eeef1571cfdd318.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T13:24:48.204284+00:00",
-      "updated": "2026-12-29T13:24:48.577011+00:00"
+      "lastChecked": "2026-12-29T18:54:17.247455+00:00",
+      "updated": "2026-12-29T18:54:17.510190+00:00"
     },
     "minions": {
       "status": "ok",
@@ -628,43 +652,52 @@
       "items": [
         {
           "id": "6e850158e508099668c3925e073beff18188f17c",
-          "name": "Goobbue goulu"
+          "name": "Goobbue goulu",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/b6/b66c640b89146cc5d7f8790175d8b48b40c8c9d4.png?n7.58"
         },
         {
           "id": "55b471021a6bd5c7eb4953281ec287810d64f714",
-          "name": "Köttr miniature"
+          "name": "Köttr miniature",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/34/34d0e4df14873b2ccc690e3bc39e302a2c36961e.png?n7.58"
         },
         {
           "id": "425a8c04e73ba5d1d040c75b9b8b65d81c35d3cd",
-          "name": "Godbert miniature"
+          "name": "Godbert miniature",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8c/8cb394989509275f7d122d8f6aa288b074b336bc.png?n7.58"
         },
         {
           "id": "1223177b96ef247d031a875eb963f8af58b56a22",
-          "name": "Gosetsu miniature"
+          "name": "Gosetsu miniature",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/59/59fdede49b1f5631248f1e2bf05186ccf1a25339.png?n7.58"
         },
         {
           "id": "12bcdf1a4e30a136a94c432a32ea43e1e976e31c",
-          "name": "Gulool Ja Ja miniature"
+          "name": "Gulool Ja Ja miniature",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5f/5fa16109f19dacb8208f8fbe8229759557e2f4d3.png?n7.58"
         },
         {
           "id": "ac60009967da53c037649e3287f1d56385ce348d",
-          "name": "Aéronef mécanique"
+          "name": "Aéronef mécanique",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         },
         {
           "id": "08eb5b2a1c67a2daec429a001b38d9eb6a274701",
-          "name": "Maquette magitek"
+          "name": "Maquette magitek",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d1/d19f08a1fe75a376e53d791feac93c396729ad1e.png?n7.58"
         },
         {
           "id": "ad5205dc9d27fda4ae8c3772280f8fd0cf9b51a6",
-          "name": "Cloud miniature"
+          "name": "Cloud miniature",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/10/10b06b29ebe6bcf48479d56a2eb327d4652a09e2.png?n7.58"
         },
         {
           "id": "b242b7563a87fc7c9a45ec1dce058e27ddcdbf53",
-          "name": "Vincent miniature"
+          "name": "Vincent miniature",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T13:24:48.577031+00:00",
-      "updated": "2026-12-29T13:24:48.904937+00:00"
+      "lastChecked": "2026-12-29T18:54:17.510207+00:00",
+      "updated": "2026-12-29T18:54:17.771017+00:00"
     }
   },
   "privacy": {
