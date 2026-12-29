@@ -2,8 +2,8 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T18:54:08.708057+00:00",
-  "updated": "2026-12-29T18:54:08.708057+00:00",
+  "lastChecked": "2026-12-29T19:02:29.712119+00:00",
+  "updated": "2026-12-29T19:02:29.712119+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
   "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798569651",
@@ -130,7 +130,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T18:54:08.708057+00:00",
+      "updated": "2026-12-29T19:02:29.712119+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:02:13.438578+00:00",
@@ -602,12 +602,348 @@
     }
   ],
   "achievements": {
-    "status": "unavailable",
-    "total": null,
-    "items": [],
-    "pages": 0,
-    "lastChecked": "2026-12-29T18:54:17.771053+00:00",
-    "updated": null
+    "status": "ok",
+    "total": 67,
+    "items": [
+      {
+        "id": "1125",
+        "name": "- Haut fait Personnage \"Avec un peu de pot I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/db/dbd18b8f11e9ff5693b6014788c0deef6af42c1a.png?n7.58"
+      },
+      {
+        "id": "867",
+        "name": "- Haut fait Quêtes \"Aide du Refuge I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/12/12b14f3d57d46ca9500b480b226dd2715185ff59.png?n7.58"
+      },
+      {
+        "id": "863",
+        "name": "- Haut fait Quêtes \"Couver sous les cendres I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/12/12dbf47eb88b7d8d590f68ba48055d042b1b233e.png?n7.58"
+      },
+      {
+        "id": "722",
+        "name": "- Haut fait Synthèse et récolte \"Carnet de notes : botaniste I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d0/d0d28be1c62f1f4e982b7c97b41e796fbd7ee60f.png?n7.58"
+      },
+      {
+        "id": "107",
+        "name": "- Haut fait Personnage \"Botaniste vétéran\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/db/db96b6d6e1ca33b4faa69c745a1a47784c5e71b2.png?n7.58"
+      },
+      {
+        "id": "534",
+        "name": "- Haut fait Grandes compagnies \"Garde des sceaux I (Deux Vipères)\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/a7/a74027b598f9e289128f4b86f85b8d118ccc0148.png?n7.58"
+      },
+      {
+        "id": "1829",
+        "name": "- Haut fait Personnage \"Samouraï vétéran\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/01/019582ca01899f98fd4405a5522682948d4415b8.png?n7.58"
+      },
+      {
+        "id": "787",
+        "name": "- Haut fait Quêtes \"L'espoir d'Éorzéa\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "412",
+        "name": "- Haut fait Quêtes \"Modèle d'excellence du mage blanc\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5b/5bba45bb594ba53899f5cefdded1c4bb7da208b0.png?n7.58"
+      },
+      {
+        "id": "49",
+        "name": "- Haut fait Personnage \"Elémentaliste vétéran\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0aeca35ea6c41acf87a33d1ae394e722544353e8.png?n7.58"
+      },
+      {
+        "id": "106",
+        "name": "- Haut fait Personnage \"Botaniste confirmé\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/db/db96b6d6e1ca33b4faa69c745a1a47784c5e71b2.png?n7.58"
+      },
+      {
+        "id": "786",
+        "name": "- Haut fait Quêtes \"Les ailes de la liberté\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "740",
+        "name": "- Haut fait Combats \"Plongeon dans les donjons II\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/b9/b957518bbaec8a40bc5293ce82518f59501113c8.png?n7.58"
+      },
+      {
+        "id": "677",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Noscea extérieure\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "672",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Vigile de Pierre\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "662",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Mor Dhona\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "656",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Thanalan septentrional\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "638",
+        "name": "- Haut fait Quêtes \"Féru de la hache I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/db/db96b6d6e1ca33b4faa69c745a1a47784c5e71b2.png?n7.58"
+      },
+      {
+        "id": "601",
+        "name": "- Haut fait Quêtes \"Engranger la récolte I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/4a/4a8e78a8bffb833870dfb77dae848e9238eb0e9b.png?n7.58"
+      },
+      {
+        "id": "742",
+        "name": "- Haut fait Combats \"À l'assaut des donjons I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/60/60b4f6eb60deb94367533c1cf568d6c3e9c6a760.png?n7.58"
+      },
+      {
+        "id": "674",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Gouffre hurlant\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "785",
+        "name": "- Haut fait Quêtes \"Un conte héroïque\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "661",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Hautes terres du Coerthas central\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "48",
+        "name": "- Haut fait Personnage \"Elémentaliste confirmé\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0aeca35ea6c41acf87a33d1ae394e722544353e8.png?n7.58"
+      },
+      {
+        "id": "3",
+        "name": "- Haut fait Combats \"Une mare de sang\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/dd/dd9a1b82cc12b126bfa82437c656a95ec346b911.png?n7.58"
+      },
+      {
+        "id": "115",
+        "name": "- Haut fait Objets \"La bonne paye II\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/00/00193984c8d4aee411d863ddf95150b02b20149d.png?n7.58"
+      },
+      {
+        "id": "114",
+        "name": "- Haut fait Objets \"La bonne paye I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/00/00193984c8d4aee411d863ddf95150b02b20149d.png?n7.58"
+      },
+      {
+        "id": "105",
+        "name": "- Haut fait Personnage \"Botaniste intermédiaire\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/db/db96b6d6e1ca33b4faa69c745a1a47784c5e71b2.png?n7.58"
+      },
+      {
+        "id": "104",
+        "name": "- Haut fait Personnage \"Botaniste novice\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/db/db96b6d6e1ca33b4faa69c745a1a47784c5e71b2.png?n7.58"
+      },
+      {
+        "id": "3946",
+        "name": "- Haut fait Quêtes \"Traîneau et grelots\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/6c/6cc400457389a54eacce3f79df36e0c4c0627439.png?n7.58"
+      },
+      {
+        "id": "228",
+        "name": "- Haut fait Synthèse et récolte \"Deux bois, deux mesures : Sombrelinceul I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/86/8661ef41368512bb25aef6298eb2c1a9023fc1ab.png?n7.58"
+      },
+      {
+        "id": "103",
+        "name": "- Haut fait Personnage \"Apprenti botaniste\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/db/db96b6d6e1ca33b4faa69c745a1a47784c5e71b2.png?n7.58"
+      },
+      {
+        "id": "137",
+        "name": "- Haut fait Synthèse et récolte \"Toucher du bois : Amateur\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/48/485e81f009337aad790edf50aa5c84e6a37a2921.png?n7.58"
+      },
+      {
+        "id": "57",
+        "name": "- Haut fait Personnage \"Apprenti menuisier\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/48/485e81f009337aad790edf50aa5c84e6a37a2921.png?n7.58"
+      },
+      {
+        "id": "784",
+        "name": "- Haut fait Quêtes \"À la poursuite des ténèbres\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "649",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Noscea orientale\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "648",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Basse-Noscea\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "647",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Noscea centrale\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "670",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Manoir des Haukke\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "791",
+        "name": "- Haut fait Quêtes \"Faiseur d'histoires III\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "655",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Thanalan méridional\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "783",
+        "name": "- Haut fait Quêtes \"L'écho du passé\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "739",
+        "name": "- Haut fait Combats \"Plongeon dans les donjons I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/b9/b957518bbaec8a40bc5293ce82518f59501113c8.png?n7.58"
+      },
+      {
+        "id": "673",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Mille Gueules de Toto-Rak\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "659",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Forêt du sud\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "651",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Haute-Noscea\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "590",
+        "name": "- Haut fait Grandes compagnies \"Le meilleur ami de l'homme\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63e19581f16b49e41d2ad4f242654c39007d1f1a.png?n7.58"
+      },
+      {
+        "id": "528",
+        "name": "- Haut fait Grandes compagnies \"Engagez-vous, qu'ils disaient (Deux Vipères)\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/a7/a74027b598f9e289128f4b86f85b8d118ccc0148.png?n7.58"
+      },
+      {
+        "id": "313",
+        "name": "- Haut fait Quêtes \"Faire ses classes\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "47",
+        "name": "- Haut fait Personnage \"Elémentaliste intermédiaire\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0aeca35ea6c41acf87a33d1ae394e722544353e8.png?n7.58"
+      },
+      {
+        "id": "2",
+        "name": "- Haut fait Combats \"Une flaque de sang\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/dd/dd9a1b82cc12b126bfa82437c656a95ec346b911.png?n7.58"
+      },
+      {
+        "id": "666",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Mines de Clochecuivre\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "669",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Hypogée de Tam-Tara\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "663",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Sastasha\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "46",
+        "name": "- Haut fait Personnage \"Elémentaliste novice\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0aeca35ea6c41acf87a33d1ae394e722544353e8.png?n7.58"
+      },
+      {
+        "id": "654",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Thanalan oriental\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "653",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Thanalan central\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "652",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Thanalan occidental\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "650",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Noscea occidentale\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "790",
+        "name": "- Haut fait Quêtes \"Faiseur d'histoires II\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "660",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Forêt du nord\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "658",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Forêt de l'est\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "311",
+        "name": "- Haut fait Quêtes \"Le périple gridanien\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/a7/a74027b598f9e289128f4b86f85b8d118ccc0148.png?n7.58"
+      },
+      {
+        "id": "45",
+        "name": "- Haut fait Personnage \"Apprenti élémentaliste\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0aeca35ea6c41acf87a33d1ae394e722544353e8.png?n7.58"
+      },
+      {
+        "id": "1",
+        "name": "- Haut fait Combats \"Une goutte de sang\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/dd/dd9a1b82cc12b126bfa82437c656a95ec346b911.png?n7.58"
+      },
+      {
+        "id": "789",
+        "name": "- Haut fait Quêtes \"Faiseur d'histoires I\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/63/63eff52f13b87097fd1ac2fc2bd5e9fbef35924c.png?n7.58"
+      },
+      {
+        "id": "657",
+        "name": "- Haut fait Exploration \"Cartographe du continent : Forêt centrale\" accompli.",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      }
+    ],
+    "pages": 2,
+    "lastChecked": "2026-12-29T19:02:38.784339+00:00",
+    "updated": "2026-12-29T19:02:40.004280+00:00"
   },
   "progressHistory": [
     {
@@ -619,7 +955,8 @@
         "Botaniste": 50
       },
       "mounts": 3,
-      "minions": 9
+      "minions": 9,
+      "achievements": 67
     }
   ],
   "collections": {
@@ -643,8 +980,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/da/daf6fbcad9e67beff7759bc99eeef1571cfdd318.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T18:54:17.247455+00:00",
-      "updated": "2026-12-29T18:54:17.510190+00:00"
+      "lastChecked": "2026-12-29T19:02:38.214900+00:00",
+      "updated": "2026-12-29T19:02:38.483507+00:00"
     },
     "minions": {
       "status": "ok",
@@ -696,8 +1033,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T18:54:17.510207+00:00",
-      "updated": "2026-12-29T18:54:17.771017+00:00"
+      "lastChecked": "2026-12-29T19:02:38.483522+00:00",
+      "updated": "2026-12-29T19:02:38.784303+00:00"
     }
   },
   "privacy": {
