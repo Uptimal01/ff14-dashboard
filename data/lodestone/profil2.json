@@ -2,8 +2,8 @@
   "profilId": "profil2",
   "lodestoneId": "63153706",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T19:20:44.753232+00:00",
-  "updated": "2026-12-29T19:20:44.753232+00:00",
+  "lastChecked": "2026-12-29T19:28:14.238092+00:00",
+  "updated": "2026-12-29T19:28:14.238092+00:00",
   "name": "Isolde Montclair",
   "world": "Sargatanas [Aether]",
   "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798570169",
@@ -144,7 +144,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T19:20:44.753232+00:00",
+      "updated": "2026-12-29T19:28:14.238092+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:26:31.524134+00:00",
@@ -322,7 +322,7 @@
     "points": null,
     "items": [],
     "pages": 0,
-    "lastChecked": "2026-12-29T19:20:53.813851+00:00",
+    "lastChecked": "2026-12-29T19:28:23.714926+00:00",
     "updated": null
   },
   "progressHistory": [
@@ -359,8 +359,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e2/e23ffa8fe670473b84815fbc1d2007f3fbc7f7f0.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T19:20:53.322232+00:00",
-      "updated": "2026-12-29T19:20:53.583954+00:00"
+      "lastChecked": "2026-12-29T19:28:23.141302+00:00",
+      "updated": "2026-12-29T19:28:23.415174+00:00"
     },
     "minions": {
       "status": "ok",
@@ -377,8 +377,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T19:20:53.583969+00:00",
-      "updated": "2026-12-29T19:20:53.813821+00:00"
+      "lastChecked": "2026-12-29T19:28:23.415193+00:00",
+      "updated": "2026-12-29T19:28:23.714888+00:00"
     }
   },
   "privacy": {
