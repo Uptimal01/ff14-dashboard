@@ -20,15 +20,24 @@ nodes.gearForm.elements=[nodes.gearNote,new Node('button')];
 const nav=[...html.matchAll(/data-page="([^"]+)"/g)].map(m=>{const n=new Node('button');n.dataset.page=m[1];return n;});
 const panels=[...html.matchAll(/<([a-z]+)[^>]*data-screen="([^"]+)"/g)].map(m=>{const n=new Node(m[1]);n.dataset.screen=m[2];return n;});
 const storage={'ff14-dashboard-v1':JSON.stringify({profile:{gil:'41',whm:'50'},gear:{Arme:'Bâton'}})};
+// Deterministic public fixtures: the test never reads real player or Firebase configuration.
+const fixtures={
+  './config/characters.json':{profil1:{lodestoneId:'123'},profil2:{lodestoneId:''},profil3:{lodestoneId:''}},
+  './config/firebase.json':{},'./config/lodestone-sync.json':{},
+  './data/lodestone/profil1.json':{profilId:'profil1',lodestoneId:'123',name:'Joueur test',syncStatus:'ok',activeJob:'Mage blanc',jobs:{'Mage blanc':50,'Botaniste':40},
+    gear_by_job:{'Mage blanc':{items:[{name:'Canne des flammes',hq:true,slot:0,ilvl:60}],history:[]}}},
+  './data/lodestone/profil2.json':{profilId:'profil2',lodestoneId:'',syncStatus:'non_configure'},
+  './data/lodestone/profil3.json':{profilId:'profil3',lodestoneId:'',syncStatus:'non_configure'}
+};
 const context=vm.createContext({console,Intl,URL,Date,Blob,document:{body:new Node('body'),getElementById:id=>nodes[id],createElement:t=>new Node(t),querySelectorAll:q=>q.includes('data-page')?nav:q==='[data-screen]'?panels:[]},
-  localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v;}},fetch:async url=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(base,url.split('?')[0]),'utf8'))}),
+  localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v;}},fetch:async url=>{const k=url.split('?')[0];return {ok:Object.hasOwn(fixtures,k),status:404,json:async()=>JSON.parse(JSON.stringify(fixtures[k]))};},
   setInterval:()=>0,setTimeout:()=>0,confirm:()=>true,scrollTo(){}});
 const run=s=>vm.runInContext(s,context);
 (async()=>{
   run(fs.readFileSync(path.join(base,'guides.js'),'utf8'));
   run(fs.readFileSync(path.join(base,'app.js'),'utf8'));
   await new Promise(r=>setImmediate(r));
-  assert(nodes.remoteName.textContent.includes('Nululupa Tatalupa'));
+  assert(nodes.remoteName.textContent.includes('Joueur test'));
   assert.equal(nodes.players.children.length,3);
   assert(nodes.gil.disabled);
   assert.equal(run('officialJob("Mage blanc")'),50);
@@ -268,5 +277,38 @@ const run=s=>vm.runInContext(s,context);
   assert.equal(run('manual'),null,'revoked membership clears private data');
   run('handleAuthUser(null)');
   assert.equal(run('currentUser'),null);
+  // V6.6: catalogue, images et mesures publiques (aucune écriture Firestore).
+  run(`switchProfile("profil1");remote.profil1={
+      ...remote.profil1,activeJob:"Mage blanc",jobs:{"Mage blanc":50,"Botaniste":50},averageIlvl:90,
+      achievements:{status:"ok",total:1,items:[{id:"12",name:"Haut fait vérifié"}]},
+      progressHistory:[{date:"2026-12-28",jobs:{"Mage blanc":49},mounts:2},{date:"2026-12-29",jobs:{"Mage blanc":50},mounts:3}]
+    };collectionCatalog={mounts:{status:"ok",items:[{id:1,name:"Monture A",image:"https://ffxivcollect.com/images/mounts/large/1.png",sources:[{type:"Quête",text:"Lancer une quête"}]}]}};
+    renderAll();show("mounts")`);
+  assert.equal(run('catalogMatch("mounts","Monture A").id'),1);
+  assert.equal(run('collectionImage("javascript:alert(1)")'),'');
+  assert.equal(run('collectionImage("https://evil.invalid/test.png")'),'');
+  assert(nodes.catalogmountsList.textContent.includes('Lancer une quête'));
+  assert(nodes.officialmountsList.textContent.includes('Lancer une quête'));
+  nodes.catalogmountsSearch.value='introuvable';nodes.catalogmountsSearch.oninput();
+  assert(nodes.catalogmountsList.textContent.includes('Aucun résultat'));
+  run('show("progress")');
+  assert(nodes.progressStats.textContent.includes('90'));
+  assert(nodes.historyChart.textContent.includes('49'));
+  assert(nodes.historyChart.textContent.includes('50'));
+  assert(nodes.historyNote.textContent.includes('+1'));
+  assert.equal(nodes.historyTable.children.length,2);
+  run('show("achievements")');
+  assert(nodes.achievementList.textContent.includes('Haut fait vérifié'));
+  assert.equal(run('officialAchievements().total'),1);
+  run('remote.profil1.achievements.status="private";renderAchievements()');
+  assert.equal(run('officialAchievements().total'),null);
+  assert(!nodes.achievementList.textContent.includes('Haut fait vérifié'));
+  assert(nodes.achievementStatus.textContent.includes('privés'));
+  assert(run('gearDifferences([{slot:0,name:"Bâton B"}],[{slot:0,name:"Bâton A"}])[0].includes("Bâton A → Bâton B")'));
+  run('switchProfile("profil3");show("progress")');
+  assert(!nodes.historyChart.textContent.includes('49'));
+  assert(nodes.historyNote.textContent.includes('Aucune observation'));
+  assert(nodes.gil.disabled);
+  console.log('OK : v6.6 — catalogue, sources, images filtrées, hauts faits privés, observations graphiques et isolation.');
   console.log('OK : trois profils, HQ, migration, resets UTC, popup Google simulé, autorisation UID confirmée, accès refusé aux autres profils et révocation réactive. Routines personnalisables, édition, minuteurs, réorganisation, échéances et isolation des profils. Guide 6.3 : 28 fiches, recherche, filtres, association, navigation, ancien format et protection par profil.');
 })().catch(error=>{console.error(error);process.exit(1)});

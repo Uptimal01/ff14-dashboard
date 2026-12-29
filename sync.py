@@ -6,13 +6,16 @@ import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, parse_qs
 
 ROOT = Path(__file__).resolve().parent
 DIR = ROOT / "data/lodestone"
 PROFILES = ("profil1", "profil2", "profil3")
 COLLECTIONS = {"mounts": "mount", "minions": "minion"}
 MAX_COLLECTION_TOTAL = 10000
+MAX_ACHIEVEMENT_PAGES = 15
+MAX_PROGRESS_DAYS = 180
+CATALOG_URL = "https://ffxivcollect.com"
 # Au plus 48 nouveaux noms par exécution, mutualisés entre les profils.
 # Les identifiants et totaux sont disponibles dès la première collecte.
 MAX_NEW_COLLECTION_NAMES = 48
@@ -40,11 +43,15 @@ def write(path, data):
 def empty_collection(status="pending", checked=None):
     return {"status":status,"total":None,"items":[],"lastChecked":checked,"updated":None}
 
+def empty_achievements(status="pending", checked=None):
+    return {"status":status,"total":None,"items":[],"pages":0,"lastChecked":checked,"updated":None}
+
 def empty(pid, lid):
     return dict(profilId=pid, lodestoneId=lid, syncStatus="non_configure" if not lid else "erreur_cache",
                 lastChecked=None, updated=None, name="", world="", portrait="", activeJob=None,
                 averageIlvl=None, freeCompany=None, grandCompany=None, title=None,
                 jobs={}, gear_by_job={}, gear_status="Aucune collecte", recentChanges=[],
+                achievements=empty_achievements("pending" if lid else "not_configured"), progressHistory=[],
                 collections={k:empty_collection("pending" if lid else "not_configured") for k in COLLECTIONS},
                 privacy={"profile":"unknown","jobs":"unknown","gear":"unknown","freeCompany":"unknown","grandCompany":"unknown","title":"unknown"})
 
@@ -158,8 +165,19 @@ def get(s, url, *, tooltip=False, referer=None):
 def collection_tooltip_path(kind, lid, item_id):
     return f"/lodestone/character/{lid}/{kind}/tooltip/{item_id}"
 
+def official_icon(value):
+    """Only public HTTPS images hosted by Square Enix. Store the URL, not the image."""
+    if not isinstance(value,str) or not value.strip(): return ""
+    try:
+        u=urlsplit(urljoin(DOMAIN,value))
+        host=u.hostname or ""
+        if u.scheme=="https" and not u.username and not u.password and (host=="finalfantasyxiv.com" or host.endswith(".finalfantasyxiv.com") or host=="ffxiv.com" or host.endswith(".ffxiv.com")):
+            return u.geturl()
+    except ValueError: pass
+    return ""
+
 def parse_collection(root, key, lid):
-    """Identifiants officiels, indépendants du joueur. Aucun texte descriptif ni image copié."""
+    """Identifiants officiels indépendants du joueur et lien vers l'icône publique."""
     kind = COLLECTIONS[key]
     content = root.select_one(".character__content.selected, .character__content")
     if not content:
@@ -186,6 +204,10 @@ def parse_collection(root, key, lid):
         if match:
             item_id=match.group(1).lower()
             found[item_id]={"id":item_id,"name":""}
+            im=row.select_one("img")
+            if im:
+                icon=official_icon(im.get("data-src") or im.get("data-original") or im.get("src") or "")
+                if icon: found[item_id]["icon"]=icon
     # Un total fiable peut être affiché même si la liste est incomplète.
     # Ne jamais déduire les objets manquants d'une liste partielle.
     complete=len(found)==total and len(rows)==total
@@ -199,7 +221,7 @@ def collection_page(s, url, *, referer=None, tooltip=False):
     r.raise_for_status()
     final=urlsplit(r.url)
     expected=urlsplit(url)
-    if final.scheme!="https" or final.netloc!=expected.netloc or final.path.rstrip("/")!=expected.path.rstrip("/"):
+    if final.scheme!="https" or final.netloc!=expected.netloc or final.path.rstrip("/")!=expected.path.rstrip("/") or (expected.query and parse_qs(final.query)!=parse_qs(expected.query)):
         raise ValueError("Page Lodestone redirigée")
     return BeautifulSoup(r.text,"html.parser")
 
@@ -261,6 +283,149 @@ def collect_collection(s, key, lid, names):
 
 def collect_collections(s,lid,names):
     return {key:collect_collection(s,key,lid,names) for key in COLLECTIONS}
+
+def catalog_image(value):
+    if not isinstance(value,str): return ""
+    try:
+        u=urlsplit(value)
+        return value if u.scheme=="https" and u.hostname=="ffxivcollect.com" and not u.username and not u.password and u.path.startswith("/images/") else ""
+    except ValueError: return ""
+
+def parse_catalog(payload):
+    rows=payload.get("results") if isinstance(payload,dict) else payload
+    if not isinstance(rows,list) or not rows or len(rows)>5000:
+        raise ValueError("Catalogue inattendu")
+    results={}
+    for item in rows:
+        if not isinstance(item,dict): continue
+        i,n=item.get("id"),item.get("name")
+        if not isinstance(i,int) or isinstance(i,bool) or i<=0 or not isinstance(n,str) or not n.strip() or len(n)>160: continue
+        sources=[]
+        for source in (item.get("sources") if isinstance(item.get("sources"),list) else [])[:20]:
+            if not isinstance(source,dict): continue
+            label,method=source.get("type"),source.get("text")
+            if isinstance(method,str) and method.strip():
+                sources.append({"type":label[:100] if isinstance(label,str) else "", "text":method.strip()[:350]})
+        row={"id":i,"name":n.strip(),"sources":sources,
+             "image":catalog_image(item.get("image")) or catalog_image(item.get("icon")),
+             "icon":catalog_image(item.get("icon"))}
+        if isinstance(item.get("patch"),str): row["patch"]=item["patch"][:16]
+        if isinstance(item.get("tradeable"),bool): row["tradeable"]=item["tradeable"]
+        results[i]=row
+    if not results: raise ValueError("Catalogue vide")
+    return list(results.values())
+
+def refresh_catalog(s):
+    """Catalogue communautaire sans paramètres personnels, cache public séparé.
+    Un échec ne change jamais les possessions Lodestone ni le cache précédent."""
+    path=DIR/"catalog.json"
+    old=read(path)
+    result={"source":"FFXIV Collect"}
+    for kind in COLLECTIONS:
+        prior=old.get(kind,{}) if isinstance(old.get(kind),dict) else {}
+        try:
+            stamp=datetime.fromisoformat(prior.get("updated",""))
+            fresh=bool(prior.get("items")) and (datetime.now(timezone.utc)-stamp).total_seconds()<7*86400
+        except (ValueError,TypeError): fresh=False
+        if fresh:
+            result[kind]=prior
+            continue
+        try:
+            r=s.get(f"{CATALOG_URL}/api/{kind}",params={"language":"fr"}, timeout=(8,20))
+            r.raise_for_status()
+            items=parse_catalog(r.json())
+            result[kind]={"status":"ok","updated":now(),"items":items}
+        except Exception as exc:
+            print(f"Catalogue {kind}: {type(exc).__name__}")
+            result[kind]={**prior,"status":"cache" if prior.get("items") else "unavailable"}
+    write(path,result)
+
+def parse_achievements(root,lid):
+    """Only links belonging to the requested character's achievement feed."""
+    content=root.select_one(".character__content.selected, .character__content") or root
+    base=f"{DOMAIN}/lodestone/character/{lid}/achievement/"
+    message=content.get_text(" ",strip=True)
+    pattern=re.compile(rf"/lodestone/character/{re.escape(lid)}/achievement/detail/(\d+)/?")
+    rows={}
+    for a in root.select('a[href*="/achievement/detail/"], a[href^="detail/"]'):
+        u=urlsplit(urljoin(base,a.get("href","")))
+        m=pattern.fullmatch(u.path)
+        if u.scheme!="https" or u.hostname!=urlsplit(DOMAIN).hostname or not m: continue
+        if m.group(1) in rows: continue
+        label=a.get_text(" ",strip=True)
+        if not label:
+            label=a.parent.get_text(" ",strip=True)
+        if not label: continue
+        im=a.select_one("img")
+        icon=official_icon(im.get("src","")) if im else ""
+        rows[m.group(1)]={"id":m.group(1),"name":label[:240]}
+        if icon: rows[m.group(1)]["icon"]=icon
+    if not rows:
+        if explicit_private(content) or re.search(r"n.a pas rendu.{0,80}public|hauts faits.{0,50}priv[ée]|not publicly|private",message,re.I):
+            return "private", [], []
+        return "unavailable", [], []
+    pages=set()
+    for a in root.select('a[href*="page="]'):
+        u=urlsplit(urljoin(base,a.get("href","")))
+        if u.scheme=="https" and u.hostname==urlsplit(DOMAIN).hostname and u.path.rstrip("/")==f"/lodestone/character/{lid}/achievement":
+            for p in parse_qs(u.query).get("page",[]):
+                if p.isdigit() and 1<=int(p)<=10000: pages.add(int(p))
+    # Pagination may use a non-link current page indicator.
+    for m in re.finditer(r"(?i)page\s*(\d+)\s*(?:sur|of|/)\s*(\d+)",root.get_text(" ",strip=True)):
+        if 1<=int(m.group(2))<=10000: pages.add(int(m.group(2)))
+    return "ok",list(rows.values()),sorted(pages)
+
+def collect_achievements(s,lid,page_limit=MAX_ACHIEVEMENT_PAGES):
+    checked=now(); base=f"{DOMAIN}/lodestone/character/{lid}/achievement/"
+    rows={}; page=1; expected=1; completed=0
+    try:
+        while page<=min(expected,page_limit):
+            url=base if page==1 else base+f"?page={page}"
+            state,items,pages=parse_achievements(collection_page(s,url),lid)
+            if state=="private": return empty_achievements("private",checked)
+            if state!="ok":
+                if page==1: return empty_achievements("unavailable",checked)
+                break
+            new={i["id"]:i for i in items if i["id"] not in rows}
+            if not new: break
+            rows.update(new); completed=page; expected=max([expected,*pages]); page+=1
+            if page<=min(expected,page_limit): time.sleep(0.45)
+        if not rows:return empty_achievements("unavailable",checked)
+        # The feed is a recent list, not a confirmed game-wide achievement total.
+        # Mark a count as complete only if pagination was exhausted.
+        status="ok" if completed==expected else "incomplete"
+        return {"status":status,"total":len(rows) if status=="ok" else None,"items":list(rows.values()),"pages":completed,"lastChecked":checked,"updated":now()}
+    except Exception as exc:
+        print(f"  achievements: {type(exc).__name__}")
+        if rows:return {"status":"incomplete","total":None,"items":list(rows.values()),"pages":completed,"lastChecked":checked,"updated":now()}
+        return empty_achievements("unavailable",checked)
+
+def progress_history(result,old):
+    """One actually observed sample per UTC date; no historical estimates."""
+    prior=old.get("progressHistory",[])
+    samples=[copy.deepcopy(p) for p in prior if isinstance(p,dict) and isinstance(p.get("date"),str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",p["date"])] if isinstance(prior,list) else []
+    # Explicitly private categories are stripped from past observations.
+    # Temporary errors retain previous dated observations, never a new value.
+    collectable=list(COLLECTIONS)+["achievements"]
+    public_jobs=result.get("privacy",{}).get("jobs")=="public"
+    gear_privacy=result.get("privacy",{}).get("gear")
+    current={k:result.get("collections",{}).get(k,{}) for k in COLLECTIONS}
+    current["achievements"]=result.get("achievements",{})
+    allowed={k:current[k].get("status") in ("ok","names_pending","incomplete") and isinstance(current[k].get("total"),int) for k in collectable}
+    for sample in samples:
+        if result.get("privacy",{}).get("jobs")=="private":sample.pop("jobs",None)
+        if gear_privacy=="private":sample.pop("ilvl",None)
+        for k in collectable:
+            if current[k].get("status")=="private":sample.pop(k,None)
+    if result.get("syncStatus")=="ok":
+        date=now()[:10]
+        sample=next((p for p in samples if p["date"]==date),{"date":date})
+        if public_jobs:sample["jobs"]={k:v for k,v in result.get("jobs",{}).items() if isinstance(v,int) and 1<=v<=100}
+        if gear_privacy=="public" and isinstance(result.get("averageIlvl"),int):sample["ilvl"]=result["averageIlvl"]
+        for k in collectable:
+            if allowed[k]:sample[k]=current[k]["total"]
+        samples=[p for p in samples if p["date"]!=date]+[sample]
+    return sorted(samples,key=lambda p:p["date"])[-MAX_PROGRESS_DAYS:]
 
 def collect(s, pid, lid, old):
     if not re.fullmatch(r"\d+", lid):
@@ -358,6 +523,18 @@ def sync_profile(pid,lid,s=None,names=None):
     if lid and s is not None and re.fullmatch(r"\d+",lid):
         result["collections"]=collect_collections(s,lid,names if names is not None else CollectionNames([old]))
         for k,v in result["collections"].items(): print(f"{pid}: {k}: {v['status']} ({v['total'] if v['total'] is not None else '—'})")
+    if lid and s is not None and re.fullmatch(r"\d+",lid):
+        try:
+            result["achievements"]=collect_achievements(s,lid)
+        except Exception as exc:
+            print(f"{pid}: hauts faits indisponibles ({type(exc).__name__})")
+            result["achievements"]=empty_achievements("unavailable",checked)
+    elif not lid:
+        result["achievements"]=empty_achievements("not_configured",checked)
+    if lid and s is not None:
+        result["progressHistory"]=progress_history(result,old)
+    elif lid:
+        result["progressHistory"]=old.get("progressHistory",[])
     write(DIR/f"{pid}.json",result)
     if pid=="profil1": write(ROOT/"character.json",result)
     print(f"{pid}: {result['syncStatus']}")
@@ -374,6 +551,9 @@ def main():
             lid=str(config[pid].get("lodestoneId") or "").strip()
             if i and lid: time.sleep(4)
             results.append(sync_profile(pid,lid,s,names))
+        # External catalogue is optional and isolated from published profile updates.
+        try: refresh_catalog(s)
+        except Exception as exc: print(f"Catalogue indisponible: {type(exc).__name__}")
     write(DIR/"index.json",{p["profilId"]:{k:p[k] for k in ("profilId","lodestoneId","name","world","syncStatus","lastChecked","updated")} for p in results})
 
 if __name__=="__main__": main()
