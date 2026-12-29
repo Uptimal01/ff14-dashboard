@@ -309,6 +309,38 @@ const run=s=>vm.runInContext(s,context);
   assert(!nodes.historyChart.textContent.includes('49'));
   assert(nodes.historyNote.textContent.includes('Aucune observation'));
   assert(nodes.gil.disabled);
+  // V6.7: points officiels, titres et dates, filtres, comparaison par ID et protection des listes privées.
+  run(`switchProfile("profil1");remote.profil1.achievements={status:"ok",total:2,reportedTotal:2,points:495,items:[
+      {id:"12",name:'Haut fait Personnage "Test historique" accompli.'},
+      {id:"13",name:"Défi",category:"Combats",obtainedAt:"2026-12-29T04:30:00+00:00"}]};
+    remote.profil1.progressHistory=[{date:"2026-12-28",achievementPoints:480},{date:"2026-12-29",achievementPoints:495}];
+    remote.profil2={...remote.profil2,lodestoneId:"456",name:"Ami",achievements:{status:"ok",total:2,reportedTotal:2,points:300,items:[{id:"12",name:"Autre nom",category:"Personnage"},{id:"14",name:"Trésor",category:"Objets"}]}};
+    show("achievements")`);
+  assert.equal(run('officialAchievements().points'),495);
+  assert(nodes.achievementMetrics.textContent.includes('495'));
+  assert(nodes.achievementList.textContent.includes('Test historique'));
+  assert(!nodes.achievementList.textContent.includes('accompli'));
+  assert(nodes.achievementList.textContent.includes('Combats'));
+  nodes.achievementCategory.value='Combats';nodes.achievementCategory.onchange();
+  assert.equal(nodes.achievementList.children.length,1);
+  assert(nodes.achievementList.textContent.includes('Défi'));
+  nodes.achievementClear.onclick();
+  nodes.achievementCompare.value='profil2';nodes.achievementCompare.onchange();
+  assert(nodes.achievementCompareSummary.textContent.includes('En commun'));
+  assert.equal(run('compareAchievements(officialAchievements(),officialAchievements("profil2")).common'),1);
+  nodes.achievementSide.value='right';nodes.achievementSide.onchange();
+  assert(nodes.achievementList.textContent.includes('Trésor'));
+  assert(!nodes.achievementList.textContent.includes('Défi'));
+  run('remote.profil2.achievements.status="private";renderAchievements()');
+  assert(nodes.achievementCompareSummary.textContent.includes('Comparaison indisponible'));
+  assert(!nodes.achievementList.textContent.includes('Trésor'));
+  assert(!nodes.achievementMetrics.textContent.includes('300'));
+  run('show("progress")');nodes.historyMetric.value='achievementPoints';nodes.historyMetric.onchange();
+  assert(nodes.historyChart.textContent.includes('495'));
+  assert(nodes.historyNote.textContent.includes('+15'));
+  run('remote.profil1.achievements.status="private";renderProgress()');
+  assert(!nodes.historyChart.textContent.includes('495'));
+  console.log('OK : v6.7 — dates, catégories, points, comparaison et confidentialité.');
   console.log('OK : v6.6 — catalogue, sources, images filtrées, hauts faits privés, observations graphiques et isolation.');
   console.log('OK : trois profils, HQ, migration, resets UTC, popup Google simulé, autorisation UID confirmée, accès refusé aux autres profils et révocation réactive. Routines personnalisables, édition, minuteurs, réorganisation, échéances et isolation des profils. Guide 6.3 : 28 fiches, recherche, filtres, association, navigation, ancien format et protection par profil.');
 })().catch(error=>{console.error(error);process.exit(1)});
