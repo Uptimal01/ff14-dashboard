@@ -55,11 +55,22 @@ def empty(pid, lid):
                 collections={k:empty_collection("pending" if lid else "not_configured") for k in COLLECTIONS},
                 privacy={"profile":"unknown","jobs":"unknown","gear":"unknown","freeCompany":"unknown","grandCompany":"unknown","title":"unknown"})
 
+def adaptive_ilvl(name, description=""):
+    """Les pièces évolutives affichent leur iLvl nominal, pas leur iLvl effectif."""
+    name = normalize(name)
+    desc = normalize(description).replace("’", "'")
+    # Compatibilité avec les anciennes collectes, sans description du tooltip.
+    known = (("halone" in name or "azeyma" in name or "menphina" in name or "aetheryte" in name or "etherite" in name or "etheree" in name)
+             and ("oreille" in name or "earring" in name))
+    return known or bool(re.search(r"niveau d[' ]objet.{0,120}(?:varie|varient|s.adapte)|(?:attributes and item level|item level and attributes) vary", desc))
+
 def clean_item(item):
     item = copy.deepcopy(item)
     name = str(item.get("name", ""))
     item["hq"] = bool(item.get("hq") or "\ue03c" in name or "\ue03d" in name)
     item["name"] = re.sub(r"[\ue03c\ue03d]", "", name).strip()
+    if item.get("adaptiveIlvl") is True or adaptive_ilvl(item["name"]):
+        item["adaptiveIlvl"] = True
     return item
 
 def clean_gear(source):
@@ -525,10 +536,12 @@ def collect(s, pid, lid, old):
                 detail=get(s,url,tooltip=True,referer=base)
                 title=txt(detail,".db-tooltip__item__name, .db-tooltip__item__name__text, .character__item__name, .db-tooltip__item__title")
                 if not title: raise RuntimeError("Nom d’objet introuvable")
-                match=re.search(r"Niveau d[’' ]objet\s*[:：]?\s*(\d+)",detail.get_text(" ",strip=True),re.I)
+                description=detail.get_text(" ",strip=True)
+                match=re.search(r"Niveau d[’' ]objet\s*[:：]?\s*(\d+)",description,re.I)
                 category=txt(detail,".db-tooltip__item__category, .character__item__category") or SLOTS.get(slot,"Équipement")
                 items.append(clean_item({"name":title,"icon":icon,"ilvl":int(match.group(1)) if match else None,
-                                         "category":category,"slot":slot,"slotName":SLOTS.get(slot,"Équipement")}))
+                                         "category":category,"slot":slot,"slotName":SLOTS.get(slot,"Équipement"),
+                                         **({"adaptiveIlvl":True} if adaptive_ilvl(title,description) else {})}))
             except Exception as exc:
                 failures.append(str(exc)[:200])
             finally:
@@ -537,7 +550,7 @@ def collect(s, pid, lid, old):
     if job and links and len(items)==len(links) and not failures:
         previous=d["gear_by_job"].get(job,{})
         history=previous.get("history",[])
-        if previous.get("items")!=items:
+        if [{k:v for k,v in x.items() if k!="adaptiveIlvl"} for x in previous.get("items",[])] != [{k:v for k,v in x.items() if k!="adaptiveIlvl"} for x in items]:
             history=([{"updated":d["updated"],"items":items}]+history)[:20]
             changes.append({"kind":"gear","job":job,"updated":d["updated"],"items":len(items)})
         d["gear_by_job"][job]={"items":items,"updated":d["updated"],"history":history}

@@ -30,7 +30,7 @@ const fixtures={
   './data/lodestone/profil3.json':{profilId:'profil3',lodestoneId:'',syncStatus:'non_configure'}
 };
 const context=vm.createContext({console,Intl,URL,Date,Blob,document:{body:new Node('body'),getElementById:id=>nodes[id],createElement:t=>new Node(t),querySelectorAll:q=>q.includes('data-page')?nav:q==='[data-screen]'?panels:[]},
-  localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v;}},fetch:async url=>{const k=url.split('?')[0];return {ok:Object.hasOwn(fixtures,k),status:404,json:async()=>JSON.parse(JSON.stringify(fixtures[k]))};},
+  localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v;},removeItem:k=>{delete storage[k];}},fetch:async url=>{const k=url.split('?')[0];return {ok:Object.hasOwn(fixtures,k),status:404,json:async()=>JSON.parse(JSON.stringify(fixtures[k]))};},
   setInterval:()=>0,setTimeout:()=>0,confirm:()=>true,scrollTo(){}});
 const run=s=>vm.runInContext(s,context);
 (async()=>{
@@ -340,6 +340,45 @@ const run=s=>vm.runInContext(s,context);
   assert(nodes.historyNote.textContent.includes('+15'));
   run('remote.profil1.achievements.status="private";renderProgress()');
   assert(!nodes.historyChart.textContent.includes('495'));
+  // V6.8 — average by gear slot, scaling item handling, local owner-only observation.
+  run(`globalThis.testGear=[0,2,3,4,6,7,8,9,10,11,12].map(slot=>({slot,ilvl:95,name:"Équipement",category:slot===0?"Arme à deux mains d’élémentaliste":""}));`);
+  assert.equal(run('calculateGearIlvl([...testGear,{slot:13,ilvl:30}],"Mage blanc").value'),95);
+  assert.equal(run('calculateGearIlvl(testGear.map(x=>({...x,category:x.slot===0?"Arme à une main":""})),"Mage blanc").value'),null);
+  assert.equal(run('calculateGearIlvl(testGear.slice(0,-1),"Mage blanc").value'),null);
+  assert.equal(run('calculateGearIlvl(testGear.map(x=>x.slot===8?{...x,adaptiveIlvl:true,ilvl:690}:x),"Mage blanc").value'),null);
+  assert.equal(run('calculateGearIlvl(testGear.map(x=>x.slot===8?{...x,name:"Boucle d’oreille de Halone",ilvl:690}:x),"Mage blanc").value'),null);
+  assert.equal(run('calculateGearIlvl(testGear.map(x=>({...x,category:""})).concat({slot:1,ilvl:80}),"Botaniste").value'),93);
+  run(`globalThis.botGear=[19,29,10,15,6,20,25,5,5,5,5,11].map((ilvl,i)=>({slot:[0,1,2,3,4,6,7,8,9,10,11,12][i],ilvl,name:"Objet"}));`);
+  assert.equal(run('calculateGearIlvl(botGear,"Botaniste").value'),12);
+  run(`remote.profil1={...remote.profil1,activeJob:"Mage blanc",averageIlvl:null,privacy:{gear:"public"},gear_by_job:{
+    "Mage blanc":{items:testGear.map(x=>x.slot===8?{...x,name:"Boucle d’oreille de Halone",ilvl:690}:x),history:[]},
+    "Botaniste":{items:botGear,history:[]}}};
+    fb={};currentUser={uid:"ilvl-test"};ownerProfile="profil1";manual=emptyManual();ready=true;renderAll();show("gear");$("gearJob").value="Mage blanc";renderGear();`);
+  assert(nodes.autoGear.textContent.includes("nominal (adaptatif)"));
+  assert(nodes.autoGear.textContent.includes("Objet adaptatif"));
+  assert.equal(nodes.localIlvlPanel.hidden,false);
+  nodes.localIlvlValue.value='87';nodes.localIlvlForm.onsubmit({preventDefault(){}});
+  assert(nodes.localIlvlStatus.textContent.includes('87'));
+  run('show("progress")');
+  assert(nodes.progressStats.textContent.includes('Dernier iLvl saisi en jeu87'));
+  assert(nodes.progressIlvlNote.textContent.includes('Objet adaptatif'));
+  assert(!nodes.progressStats.textContent.includes('Moy.'));
+  run('remote.profil1.jobs["Mage blanc"]=51;renderProgress()');
+  assert(nodes.progressIlvlNote.textContent.includes('a changé'));
+  run('remote.profil1.averageIlvl=88;renderProgress()');
+  assert(nodes.progressStats.textContent.includes('iLvl officiel actif88'));
+  assert(nodes.progressStats.textContent.includes('Dernier iLvl saisi en jeu87'));
+  run('currentUser={uid:"autre-compte"};renderGear();renderProgress()');
+  assert(!nodes.progressStats.textContent.includes('Dernier iLvl saisi en jeu87'));
+  run('currentUser={uid:"ilvl-test"};renderGear();renderProgress();$("gearJob").value="Botaniste";renderGear()');
+  assert(nodes.autoGear.textContent.includes('iLvl calculé (non officiel) : 12'));
+  assert(!nodes.localIlvlStatus.textContent.includes('87'));
+  run('$("gearJob").value="Mage blanc";renderGear();$("localIlvlClear").onclick()');
+  assert.equal(run('localIlvl(data(),"Mage blanc")'),null);
+  run('remote.profil1.privacy.gear="private";renderProgress()');
+  assert(!nodes.progressStats.textContent.includes('iLvl officiel actif88'));
+  assert.equal(run('gearIlvl(data(),"Mage blanc").value'),null);
+  console.log('OK : v6.8 — calcul par emplacement, objet adaptatif détecté, lecture locale et confidentialité.');
   console.log('OK : v6.7 — dates, catégories, points, comparaison et confidentialité.');
   console.log('OK : v6.6 — catalogue, sources, images filtrées, hauts faits privés, observations graphiques et isolation.');
   console.log('OK : trois profils, HQ, migration, resets UTC, popup Google simulé, autorisation UID confirmée, accès refusé aux autres profils et révocation réactive. Routines personnalisables, édition, minuteurs, réorganisation, échéances et isolation des profils. Guide 6.3 : 28 fiches, recherche, filtres, association, navigation, ancien format et protection par profil.');
