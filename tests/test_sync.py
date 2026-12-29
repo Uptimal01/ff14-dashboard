@@ -59,8 +59,6 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(json.loads((self.dir/"profil1.json").read_text())["lodestoneId"],"123")
         self.assertEqual(json.loads((self.dir/"profil2.json").read_text())["lodestoneId"],"456")
 
-if __name__ == "__main__": unittest.main()
-
 class ParserTests(unittest.TestCase):
     def test_scoped_jobs_and_icon(self):
         try:
@@ -75,3 +73,70 @@ class ParserTests(unittest.TestCase):
         jobs=sync.parse_jobs(j)
         self.assertEqual(jobs,{"Mage blanc":50})
         self.assertEqual(sync.active_job(p,j,jobs),"Mage blanc")
+
+class CollectionParserTests(unittest.TestCase):
+    """Exemples synthétiques basés sur la structure publique vérifiée."""
+    def setUp(self):
+        from bs4 import BeautifulSoup
+        self.soup=lambda html:BeautifulSoup(html,"html.parser")
+        self.a="a"*40
+        self.b="b"*40
+
+    def html(self,kind="mount",lid="123",total=2,ids=None):
+        ids=[self.a,self.b] if ids is None else ids
+        rows="".join(f'<li class="{kind}__list_icon" data-tooltip_href="/lodestone/character/{lid}/{kind}/tooltip/{i}"></li>' for i in ids)
+        return self.soup(f'<div class="character__content selected"><p class="minion__sort__total">Total : <span>{total}</span></p><ul>{rows}</ul></div>')
+
+    def test_keys_stable_across_players_and_types(self):
+        for key,kind in sync.COLLECTIONS.items():
+            sa,ta,ia=sync.parse_collection(self.html(kind,"123"),key,"123")
+            sb,tb,ib=sync.parse_collection(self.html(kind,"456"),key,"456")
+            self.assertEqual((sa,ta),("ok",2))
+            self.assertEqual((sb,tb),("ok",2))
+            self.assertEqual(ia,ib)
+            self.assertEqual([i["id"] for i in ia],[self.a,self.b])
+
+    def test_private_is_not_zero(self):
+        root=self.soup('<div class="character__content selected"><p class="character__privacy">Cette collection est privée.</p></div>')
+        self.assertEqual(sync.parse_collection(root,"mounts","123"),("private",None,[]))
+
+    def test_public_empty_is_confirmed_zero(self):
+        self.assertEqual(sync.parse_collection(self.html(total=0,ids=[]),"mounts","123"),("ok",0,[]))
+
+    def test_partial_and_wrong_player_never_complete(self):
+        self.assertEqual(sync.parse_collection(self.html(total=3),"mounts","123")[0],"incomplete")
+        self.assertEqual(sync.parse_collection(self.html(ids=[self.a,self.a]),"mounts","123")[0],"incomplete")
+        self.assertEqual(sync.parse_collection(self.html(lid="456"),"mounts","123"),("incomplete",2,[]))
+
+    def test_absent_total_does_not_imply_zero(self):
+        with self.assertRaises(ValueError): sync.parse_collection(self.soup('<div class="character__content selected">Maintenance</div>'),"mounts","123")
+
+    def test_name_cache_shared_and_budget(self):
+        prior={"collections":{"mounts":{"items":[{"id":self.a,"name":"Monture test"}]}}}
+        names=sync.CollectionNames([prior],budget=1)
+        with patch.object(sync,"collection_page",return_value=self.soup('<h4 class="mount__header__label">Autre monture</h4>')) as request,patch.object(sync.time,"sleep"):
+            self.assertEqual(names.name(None,"mounts","123",self.a,""),"Monture test")
+            self.assertEqual(names.name(None,"mounts","123",self.b,""),"Autre monture")
+            self.assertEqual(names.name(None,"mounts","456",self.b,""),"Autre monture")
+            self.assertEqual(names.name(None,"minions","456",self.b,""),"")
+            self.assertEqual(request.call_count,1)
+            self.assertEqual(names.remaining,0)
+
+    def test_private_has_no_previously_cached_items(self):
+        private=self.soup('<div class="character__content selected">Collection privée.</div>')
+        names=sync.CollectionNames([{"collections":{"mounts":{"items":[{"id":self.a,"name":"Ancienne monture"}]}}}])
+        with patch.object(sync,"collection_page",return_value=private):
+            result=sync.collect_collection(None,"mounts","123",names)
+        self.assertEqual(result["status"],"private")
+        self.assertEqual(result["items"],[])
+        self.assertIsNone(result["total"])
+
+    def test_unknown_names_preserve_verified_count_and_identity(self):
+        names=sync.CollectionNames(budget=0)
+        with patch.object(sync,"collection_page",return_value=self.html()):
+            result=sync.collect_collection(None,"mounts","123",names)
+        self.assertEqual(result["status"],"names_pending")
+        self.assertEqual(result["total"],2)
+        self.assertEqual(len(result["items"]),2)
+
+if __name__ == "__main__": unittest.main()
