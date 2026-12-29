@@ -2,11 +2,11 @@
   "profilId": "profil2",
   "lodestoneId": "63153706",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T03:23:23.627078+00:00",
-  "updated": "2026-12-29T03:23:23.627078+00:00",
+  "lastChecked": "2026-12-29T03:53:29.022945+00:00",
+  "updated": "2026-12-29T03:53:29.022945+00:00",
   "name": "Isolde Montclair",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798514137",
+  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798516169",
   "activeJob": "Paladin",
   "averageIlvl": null,
   "freeCompany": null,
@@ -17,11 +17,11 @@
     "Surineur": 6,
     "Samouraï": 50,
     "Mage rouge": 50,
-    "Forgeron": 14,
-    "Armurier": 6,
-    "Orfèvre": 41,
-    "Mineur": 45,
-    "Botaniste": 43
+    "Forgeron": 16,
+    "Armurier": 8,
+    "Orfèvre": 43,
+    "Mineur": 50,
+    "Botaniste": 45
   },
   "gear_by_job": {
     "Paladin": {
@@ -144,7 +144,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T03:23:23.627078+00:00",
+      "updated": "2026-12-29T03:53:29.022945+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:26:31.524134+00:00",
@@ -273,6 +273,41 @@
   },
   "gear_status": "Équipement enregistré : Paladin",
   "recentChanges": [
+    {
+      "kind": "level",
+      "job": "Forgeron",
+      "from": 14,
+      "to": 16,
+      "updated": "2026-12-29T03:53:29.022945+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Armurier",
+      "from": 6,
+      "to": 8,
+      "updated": "2026-12-29T03:53:29.022945+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Orfèvre",
+      "from": 41,
+      "to": 43,
+      "updated": "2026-12-29T03:53:29.022945+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Mineur",
+      "from": 45,
+      "to": 50,
+      "updated": "2026-12-29T03:53:29.022945+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Botaniste",
+      "from": 43,
+      "to": 45,
+      "updated": "2026-12-29T03:53:29.022945+00:00"
+    },
     {
       "kind": "gear",
       "job": "Paladin",
