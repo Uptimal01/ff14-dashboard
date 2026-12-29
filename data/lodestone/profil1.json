@@ -2,11 +2,11 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T19:44:30.997838+00:00",
-  "updated": "2026-12-29T19:44:30.997838+00:00",
+  "lastChecked": "2026-12-29T20:50:45.549500+00:00",
+  "updated": "2026-12-29T20:50:45.549500+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798573251",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798576851",
   "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": null,
@@ -131,7 +131,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T19:44:30.997838+00:00",
+      "updated": "2026-12-29T20:50:45.549500+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:02:13.438578+00:00",
@@ -1081,8 +1081,8 @@
       }
     ],
     "pages": 2,
-    "lastChecked": "2026-12-29T19:44:39.371679+00:00",
-    "updated": "2026-12-29T19:44:40.637287+00:00"
+    "lastChecked": "2026-12-29T20:50:54.823490+00:00",
+    "updated": "2026-12-29T20:50:55.985094+00:00"
   },
   "progressHistory": [
     {
@@ -1120,8 +1120,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/da/daf6fbcad9e67beff7759bc99eeef1571cfdd318.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T19:44:38.898276+00:00",
-      "updated": "2026-12-29T19:44:39.147156+00:00"
+      "lastChecked": "2026-12-29T20:50:54.027615+00:00",
+      "updated": "2026-12-29T20:50:54.264668+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1173,8 +1173,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T19:44:39.147174+00:00",
-      "updated": "2026-12-29T19:44:39.371644+00:00"
+      "lastChecked": "2026-12-29T20:50:54.264686+00:00",
+      "updated": "2026-12-29T20:50:54.823442+00:00"
     }
   },
   "privacy": {
