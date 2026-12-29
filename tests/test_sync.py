@@ -271,4 +271,12 @@ class Upgrade67Tests(unittest.TestCase):
             history=sync.progress_history(d,old)
             self.assertTrue(all("achievementPoints" not in x for x in history))
 
+class Upgrade68Tests(unittest.TestCase):
+    def test_adaptive_gear_from_legacy_name_or_tooltip(self):
+        self.assertTrue(sync.clean_item({"name":"Boucle d’oreille de Halone", "ilvl":690})["adaptiveIlvl"])
+        self.assertTrue(sync.adaptive_ilvl("Nouvel objet", "Le niveau d'objet et les bonus d'attributs varient en fonction du niveau et de la classe ou du job du personnage."))
+        self.assertTrue(sync.adaptive_ilvl("New Item", "Attributes and item level vary according to class/job and current level when equipped."))
+        self.assertFalse(sync.adaptive_ilvl("Boucles d'oreilles de néophyte", "Niveau d'objet 5"))
+        self.assertNotIn("adaptiveIlvl", sync.clean_item({"name":"Bague ordinaire", "ilvl":115}))
+
 if __name__ == "__main__": unittest.main()

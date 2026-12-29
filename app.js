@@ -246,7 +246,7 @@ function renderHeader(){
   if(d.privacy?.jobs==='private')chip('Classes privées','warn');
   if(d.privacy?.gear==='private')chip('Équipement privé','warn');
   if(d.activeJob)chip(d.activeJob+(officialJob(d.activeJob)!==null?' · Niv. '+officialJob(d.activeJob):''));
-  if(Number.isInteger(d.averageIlvl))chip('iLvl officiel '+d.averageIlvl);
+  if(officialActiveIlvl(d,d.activeJob)!==null)chip('iLvl officiel '+d.averageIlvl);
   for(const field of ['title','freeCompany','grandCompany'])if(d[field])chip(d[field]);
   if(!d.lodestoneId)chip('Non configuré','warn');else if(d.syncStatus==='ok')chip('Synchronisé','good');else chip('Données en attente / cache','warn');
   $('officialLink').hidden=!/^\d+$/.test(d.lodestoneId||'');
@@ -643,6 +643,78 @@ function renderAchievements(){
   }
   if(!filtered.length)box.append(el('p',rows.length?'Aucun haut fait ne correspond à cette recherche.':'Aucun haut fait vérifié à afficher.','empty'));
 }
+// Le niveau d'objet est une moyenne par emplacement, et non par objet.
+// Les objets adaptatifs gardent leur iLvl nominal dans les infobulles publiques.
+const mainAndArmorSlots=[0,2,3,4,6,7,8,9,10,11,12];
+const twoHandJobs=new Set([...jobs.Combat.filter(j=>!['Paladin','Mage blanc','Mage noir'].includes(j)),
+  'Maraudeur','Pugiliste','Maître d’hast',"Maître d'hast",'Archer','Surineur','Arcaniste','Dragon','Rôdeur vipère'].map(guideSearchText));
+function validIlvl(n){return Number.isInteger(n)&&n>=0&&n<=9999;}
+function adaptiveGearItem(item){
+  const n=normalize(item?.name);
+  return item?.adaptiveIlvl===true||(/oreille|earring/.test(n)&&/halone|azeyma|menphina|aetheryte|etherite|etheree/.test(n));
+}
+function calculateGearIlvl(items,job){
+  const unknown=reason=>({value:null,reason});
+  if(!Array.isArray(items)||!items.length)return unknown('Aucun équipement synchronisé.');
+  const slots=new Map();
+  for(const item of items){
+    if(item?.slot===13||item?.slot===5)continue; // cristal de job et ancienne ceinture
+    if(!Number.isInteger(item?.slot)||![...mainAndArmorSlots,1].includes(item.slot)||slots.has(item.slot))
+      return unknown('Emplacements non identifiables.');
+    slots.set(item.slot,item);
+  }
+  if([...slots.values()].some(adaptiveGearItem))
+    return unknown('Objet adaptatif : le Lodestone publie son iLvl nominal, pas sa valeur effective.');
+  if(!mainAndArmorSlots.every(slot=>slots.has(slot))||[...slots.values()].some(item=>!validIlvl(item.ilvl)))
+    return unknown('Équipement incomplet ou iLvl d’une pièce inconnu.');
+  const main=slots.get(0),category=guideSearchText(main.category);
+  const aDeuxMains=/\b(?:deux mains|2 mains|two handed|two hand)\b/.test(category);
+  const aUneMain=/\b(?:une main|1 main|one handed|one hand)\b/.test(category);
+  let offhand=slots.get(1)?.ilvl;
+  if(offhand===undefined){
+    if(aDeuxMains||!aUneMain&&twoHandJobs.has(guideSearchText(job)))offhand=main.ilvl;
+    else return unknown('Arme secondaire non relevée : impossible de vérifier la moyenne.');
+  }else if(aDeuxMains)return unknown('Emplacements d’arme incohérents.');
+  return {value:Math.floor((mainAndArmorSlots.reduce((sum,slot)=>sum+slots.get(slot).ilvl,0)+offhand)/12),reason:''};
+}
+function officialActiveIlvl(d,job){
+  return Boolean(job&&job===d.activeJob)&&d.privacy?.gear!=='private'&&validIlvl(d.averageIlvl)?d.averageIlvl:null;
+}
+function gearIlvl(d,job){
+  if(d.privacy?.gear==='private')return {value:null,reason:'Équipement privé.'};
+  return calculateGearIlvl(asObject(d.gear_by_job)[job]?.items,job);
+}
+// Dernière observation faite par le joueur. Local seulement, jamais écrite dans
+// Firebase ou présentée comme une donnée officielle. Isolée par compte et personnage.
+function ilvlLocalKey(d,job){
+  if(!hasAccess()||!/^\d+$/.test(String(d.lodestoneId||''))||!job||typeof currentUser?.uid!=='string')return null;
+  return 'ff14-ilvl-v1:'+JSON.stringify([currentUser.uid,profile,String(d.lodestoneId),job]);
+}
+function ilvlSnapshot(d,job){
+  const items=asObject(d.gear_by_job)[job]?.items;
+  return JSON.stringify([officialJob(job,d),cap(items,50).map(x=>[x.slot,x.name,x.ilvl,Boolean(x.hq)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))]);
+}
+function localIlvl(d,job){
+  const key=ilvlLocalKey(d,job);if(!key)return null;
+  try{
+    const r=JSON.parse(localStorage.getItem(key)||'null');
+    if(!r||!validIlvl(r.value)||typeof r.date!=='string'||!Number.isFinite(Date.parse(r.date)))return null;
+    return {...r,changed:r.snapshot!==ilvlSnapshot(d,job)};
+  }catch{return null;}
+}
+function manualIlvlLabel(r){
+  return 'Dernier iLvl saisi en jeu : '+r.value+' · '+formatDate(r.date)+(r.changed?' · Le relevé Lodestone a changé, vérifie en jeu.':' · Observation manuelle.');
+}
+function renderLocalIlvl(d,job){
+  const enabled=Boolean(ilvlLocalKey(d,job))&&(officialJob(job,d)!==null||Boolean(asObject(d.gear_by_job)[job]));
+  const r=enabled?localIlvl(d,job):null, input=$('localIlvlValue');
+  $('localIlvlPanel').hidden=!enabled;
+  if(!enabled||input.dataset.key!==ilvlLocalKey(d,job)||document.activeElement!==input){
+    input.value=r?String(r.value):'';input.dataset.key=enabled?ilvlLocalKey(d,job):'';
+  }
+  $('localIlvlStatus').textContent=r?manualIlvlLabel(r):'Aucun iLvl saisi pour cette classe.';
+  $('localIlvlSave').disabled=!enabled;$('localIlvlClear').disabled=!r;
+}
 function progressSamples(){
   const d=data(),series=cap(d.progressHistory,180),valid=new Map();
   for(const k of series)if(/^\d{4}-\d{2}-\d{2}$/.test(k?.date||''))valid.set(k.date,k);
@@ -653,10 +725,12 @@ function renderProgress(){
     ['Niveau le plus élevé',Math.max(0,...Object.values(asObject(d.jobs)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100))||null],
     ['Classes relevées',Object.values(asObject(d.jobs)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100).length||null],
     ['Montures',officialCollection(profile,'mounts').total],['Mascottes',officialCollection(profile,'minions').total],
-    ['Hauts faits',a.total??a.reportedTotal],['Points de hauts faits',a.points],['iLvl officiel actif',Number.isInteger(d.averageIlvl)?d.averageIlvl:null]
+    ['Hauts faits',a.total??a.reportedTotal],['Points de hauts faits',a.points],['iLvl officiel actif',officialActiveIlvl(d,d.activeJob)]
   ];
-  const gear=asObject(d.gear_by_job)[d.activeJob],pieces=cap(gear?.items,50).filter(x=>Number.isFinite(x.ilvl)&&x.ilvl>=0);
-  if(!Number.isInteger(d.averageIlvl)&&d.privacy?.gear!=='private'&&pieces.length)metrics.push(['Moy. '+pieces.length+' objets relevés (non officielle)',Math.round(pieces.reduce((v,x)=>v+x.ilvl,0)/pieces.length)]);
+  const calculated=gearIlvl(d,d.activeJob),observed=localIlvl(d,d.activeJob),official=officialActiveIlvl(d,d.activeJob);
+  if(official===null&&calculated.value!==null)metrics.push(['iLvl calculé (non officiel)',calculated.value]);
+  if(observed)metrics.push(['Dernier iLvl saisi en jeu',observed.value]);
+  $('progressIlvlNote').textContent=[official===null?(calculated.value===null?calculated.reason:'Calcul sur les 12 emplacements, non officiel.'):null,observed?manualIlvlLabel(observed):null].filter(Boolean).join(' · ');
   stats.replaceChildren();for(const [label,value] of metrics){const t=el('div','','progress-stat');t.append(el('small',label),el('strong',value===null?'—':number.format(value)));stats.append(t);}
   const grouped=$('progressGroups');grouped.replaceChildren();
   for(const [label,names] of Object.entries(jobs)){const levels=names.map(n=>officialJob(n,d)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100),card=el('article','','progress-group');
@@ -693,24 +767,26 @@ function renderGear(){
   const d=data(),select=$('gearJob'), names=namesForJobs();
   if(profile!==select.dataset.pid){select.dataset.pid=profile;select.replaceChildren();}
   fillSelect(select,names,d.activeJob||'Mage blanc');
-  const job=select.value, gear=asObject(d.gear_by_job)[job],box=$('autoGear');box.replaceChildren();
+  const job=select.value, gear=d.privacy?.gear==='private'?null:asObject(d.gear_by_job)[job],box=$('autoGear');box.replaceChildren();
+  const official=officialActiveIlvl(d,job),calculated=gearIlvl(d,job);
+  if(official!==null)box.append(el('p','iLvl officiel : '+official));
+  renderLocalIlvl(d,job);
   $('gearStatus').textContent=d.gear_status||'Aucune collecte pour ce personnage.';
   if(!gear?.items?.length)box.append(el('div','Aucun équipement synchronisé pour cette classe. Équipe-la dans le jeu avant la prochaine collecte.','empty'));
   else{
     box.append(el('p','Dernière collecte : '+formatDate(gear.updated)));
-    const items=gear.items.filter(x=>Number.isFinite(x.ilvl));
-    if(items.length)box.append(el('p','Moyenne des pièces relevées : '+Math.round(items.reduce((a,x)=>a+x.ilvl,0)/items.length)+' · '+items.length+'/'+gear.items.length+' pièces (pas l’iLvl officiel)'));
+    if(official===null)box.append(el('p',calculated.value===null?'iLvl calculé indisponible · '+calculated.reason:'iLvl calculé (non officiel) : '+calculated.value+' · 12 emplacements','note'));
     for(const item of gear.items){
       const row=el('div','','entry'),info=el('span'),name=el('strong',String(item.name||'').replace(/[\uE03C\uE03D]/g,'').trim());
       if(item.hq||/[\uE03C\uE03D]/.test(item.name||''))name.append(el('span','HQ','hq'));
       const icon=safeUrl(item.icon);if(icon){const img=el('img');img.src=icon;img.alt='';img.width=40;img.height=40;row.append(img);}
-      info.append(name,el('span',[item.slotName||item.category,Number.isFinite(item.ilvl)?'iLvl '+item.ilvl:null].filter(Boolean).join(' · '),'item-meta'));row.append(info);box.append(row);
+      info.append(name,el('span',[item.slotName||item.category,validIlvl(item.ilvl)?'iLvl '+item.ilvl+(adaptiveGearItem(item)?' nominal (adaptatif)':''):null].filter(Boolean).join(' · '),'item-meta'));row.append(info);box.append(row);
     }
     const history=el('details');history.append(el('summary','Historique de l’équipement'));
     const snapshots=cap(gear.history,20);
     for(const [index,h] of snapshots.entries()){
-      const record=el('details','','gear-history-record'),pieces=cap(h.items,50),values=pieces.map(x=>x.ilvl).filter(Number.isFinite);
-      record.append(el('summary',formatDate(h.updated)+(values.length?' · moyenne relevée '+Math.round(values.reduce((a,b)=>a+b,0)/values.length):'')));
+      const record=el('details','','gear-history-record'),pieces=cap(h.items,50),estimate=calculateGearIlvl(pieces,job);
+      record.append(el('summary',formatDate(h.updated)+(estimate.value!==null?' · iLvl calculé '+estimate.value:' · iLvl non calculable')));
       const prior=snapshots[index+1],changes=prior?gearDifferences(pieces,prior.items):[];
       if(changes.length){const ul=el('ul');for(const c of changes)ul.append(el('li',c));record.append(el('strong','Changements par rapport au relevé précédent'),ul);}
       record.append(el('p',pieces.map(x=>x.name).join(', ')));history.append(record);
@@ -967,7 +1043,23 @@ for(const k of Object.keys(limits))$(k+'Form').onsubmit=e=>{
   e.preventDefault();if(!hasAccess())return;const input=e.target.querySelector('input'),name=input.value.trim().slice(0,100);
   if(name&&manual[k].length<limits[k]){savePatch({[k]:[...manual[k],{name,done:false}]});input.value='';}
 };
-$('gearJob').onchange=()=>{$('gearNote').blur();renderGear();};
+$('gearJob').onchange=()=>{$('gearNote').blur();$('localIlvlValue').blur();renderGear();};
+$('localIlvlForm').onsubmit=e=>{
+  e.preventDefault();
+  const d=data(),job=$('gearJob').value,key=ilvlLocalKey(d,job),value=int($('localIlvlValue').value,0,9999,null);
+  if(!key||$('localIlvlPanel').hidden)return;
+  if(value===null){setNotice('Entre un iLvl entier affiché en jeu.',true);return;}
+  try{localStorage.setItem(key,JSON.stringify({value,date:new Date().toISOString(),snapshot:ilvlSnapshot(d,job)}));setNotice('iLvl enregistré sur ce navigateur.');}
+  catch{setNotice('Impossible d’enregistrer cet iLvl sur ce navigateur.',true);return;}
+  renderGear();renderProgress();
+};
+$('localIlvlClear').onclick=()=>{
+  const d=data(),job=$('gearJob').value,key=ilvlLocalKey(d,job);
+  if(!key||$('localIlvlPanel').hidden)return;
+  try{localStorage.removeItem(key);setNotice('iLvl saisi effacé sur ce navigateur.');}
+  catch{setNotice('Impossible d’effacer cet iLvl.',true);return;}
+  $('localIlvlValue').blur();renderGear();renderProgress();
+};
 $('gearForm').onsubmit=e=>{e.preventDefault();if(hasAccess())savePatch({gearNotes:{...manual.gearNotes,[$('gearJob').value]:$('gearNote').value.slice(0,3000)}});};
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();if(!fb||currentUser)return;const button=e.target.querySelector('button');button.disabled=true;setNotice('');
