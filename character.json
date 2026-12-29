@@ -2,12 +2,12 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-28T23:26:18.446815+00:00",
-  "updated": "2026-12-28T23:26:18.446815+00:00",
+  "lastChecked": "2026-12-29T02:08:18.185845+00:00",
+  "updated": "2026-12-29T02:08:18.185845+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798500044",
-  "activeJob": "Mage blanc",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798506854",
+  "activeJob": "Botaniste",
   "averageIlvl": null,
   "freeCompany": null,
   "grandCompany": null,
@@ -15,8 +15,8 @@
   "jobs": {
     "Mage blanc": 50,
     "Samouraï": 50,
-    "Menuisier": 14,
-    "Botaniste": 46
+    "Menuisier": 15,
+    "Botaniste": 50
   },
   "gear_by_job": {
     "Mage blanc": {
@@ -335,10 +335,258 @@
           ]
         }
       ]
+    },
+    "Botaniste": {
+      "items": [
+        {
+          "name": "Hachette d'initié",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/72/7266ce2152a5c19e4b4bba2552973158e9d9dd57.png?n7.58",
+          "ilvl": 19,
+          "category": "Outil principal de botaniste",
+          "slot": 0,
+          "slotName": "Arme principale",
+          "hq": false
+        },
+        {
+          "name": "Chapeau de paille",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0e/0ef235f4717c4facac9142025967017d602ce8ac.png?n7.58",
+          "ilvl": 10,
+          "category": "Tête",
+          "slot": 2,
+          "slotName": "Tête",
+          "hq": false
+        },
+        {
+          "name": "Tunique de berger en coton",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/70/70f54a2d40d2cae4885ee77e096d65a44f4ccfb3.png?n7.58",
+          "ilvl": 15,
+          "category": "Torse",
+          "slot": 3,
+          "slotName": "Torse",
+          "hq": false
+        },
+        {
+          "name": "Gants de travail",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/1e/1ebb8814a83c52c82fa5d90b6da18cb8ad332099.png?n7.58",
+          "ilvl": 6,
+          "category": "Mains",
+          "slot": 4,
+          "slotName": "Mains",
+          "hq": false
+        },
+        {
+          "name": "Trousses d'initié",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d0/d0f3d28195102e7dbda13a0f197b836a4776612d.png?n7.58",
+          "ilvl": 20,
+          "category": "Jambes",
+          "slot": 6,
+          "slotName": "Jambes",
+          "hq": false
+        },
+        {
+          "name": "Souliers à poulaine des ressources en cuir de bouquetin",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/25/253739ba6a4a27cce1c3d16ac8b220bab17fd313.png?n7.58",
+          "ilvl": 25,
+          "category": "Pieds",
+          "slot": 7,
+          "slotName": "Pieds",
+          "hq": false
+        },
+        {
+          "name": "Faux de novice",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/9c/9c50b24684e93a8bfbd5a4888df30ef8ed14101c.png?n7.58",
+          "ilvl": 29,
+          "category": "Outil secondaire de botaniste",
+          "slot": 1,
+          "slotName": "Arme secondaire",
+          "hq": false
+        },
+        {
+          "name": "Boucles d'oreilles de néophyte",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/6f/6fa193744637a6d1e7fea1bccbb4ea3d2e7144fd.png?n7.58",
+          "ilvl": 5,
+          "category": "Boucle d'oreille",
+          "slot": 8,
+          "slotName": "Boucles d’oreilles",
+          "hq": false
+        },
+        {
+          "name": "Ras de cou de néophyte",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/de/deb98c899fabe8d7e3c5e5df67042a7aa93fb7ed.png?n7.58",
+          "ilvl": 5,
+          "category": "Collier",
+          "slot": 9,
+          "slotName": "Collier",
+          "hq": false
+        },
+        {
+          "name": "Gourmettes de néophyte",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/9d/9d8a2f5e657918bf327fcc8047b82bc72b32c525.png?n7.58",
+          "ilvl": 5,
+          "category": "Bracelet",
+          "slot": 10,
+          "slotName": "Bracelets",
+          "hq": false
+        },
+        {
+          "name": "Anneau de néophyte",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/77/77a2a6cfa9232761cb77fbf383beac9aeb9314ae.png?n7.58",
+          "ilvl": 5,
+          "category": "Bague",
+          "slot": 11,
+          "slotName": "Bague 1",
+          "hq": false
+        },
+        {
+          "name": "Anneau de la Puissance",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/99/994f4be6f730e5d5389c2bfe57dfabe737358e20.png?n7.58",
+          "ilvl": 11,
+          "category": "Bague",
+          "slot": 12,
+          "slotName": "Bague 2",
+          "hq": false
+        }
+      ],
+      "updated": "2026-12-29T02:08:18.185845+00:00",
+      "history": [
+        {
+          "updated": "2026-12-29T02:08:18.185845+00:00",
+          "items": [
+            {
+              "name": "Hachette d'initié",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/72/7266ce2152a5c19e4b4bba2552973158e9d9dd57.png?n7.58",
+              "ilvl": 19,
+              "category": "Outil principal de botaniste",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": false
+            },
+            {
+              "name": "Chapeau de paille",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0e/0ef235f4717c4facac9142025967017d602ce8ac.png?n7.58",
+              "ilvl": 10,
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
+            },
+            {
+              "name": "Tunique de berger en coton",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/70/70f54a2d40d2cae4885ee77e096d65a44f4ccfb3.png?n7.58",
+              "ilvl": 15,
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
+            },
+            {
+              "name": "Gants de travail",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/1e/1ebb8814a83c52c82fa5d90b6da18cb8ad332099.png?n7.58",
+              "ilvl": 6,
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
+            },
+            {
+              "name": "Trousses d'initié",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d0/d0f3d28195102e7dbda13a0f197b836a4776612d.png?n7.58",
+              "ilvl": 20,
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
+            },
+            {
+              "name": "Souliers à poulaine des ressources en cuir de bouquetin",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/25/253739ba6a4a27cce1c3d16ac8b220bab17fd313.png?n7.58",
+              "ilvl": 25,
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
+            },
+            {
+              "name": "Faux de novice",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/9c/9c50b24684e93a8bfbd5a4888df30ef8ed14101c.png?n7.58",
+              "ilvl": 29,
+              "category": "Outil secondaire de botaniste",
+              "slot": 1,
+              "slotName": "Arme secondaire",
+              "hq": false
+            },
+            {
+              "name": "Boucles d'oreilles de néophyte",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/6f/6fa193744637a6d1e7fea1bccbb4ea3d2e7144fd.png?n7.58",
+              "ilvl": 5,
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "hq": false
+            },
+            {
+              "name": "Ras de cou de néophyte",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/de/deb98c899fabe8d7e3c5e5df67042a7aa93fb7ed.png?n7.58",
+              "ilvl": 5,
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": false
+            },
+            {
+              "name": "Gourmettes de néophyte",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/9d/9d8a2f5e657918bf327fcc8047b82bc72b32c525.png?n7.58",
+              "ilvl": 5,
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": false
+            },
+            {
+              "name": "Anneau de néophyte",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/77/77a2a6cfa9232761cb77fbf383beac9aeb9314ae.png?n7.58",
+              "ilvl": 5,
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": false
+            },
+            {
+              "name": "Anneau de la Puissance",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/99/994f4be6f730e5d5389c2bfe57dfabe737358e20.png?n7.58",
+              "ilvl": 11,
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": false
+            }
+          ]
+        }
+      ]
     }
   },
-  "gear_status": "Équipement enregistré : Mage blanc",
+  "gear_status": "Équipement enregistré : Botaniste",
   "recentChanges": [
+    {
+      "kind": "level",
+      "job": "Menuisier",
+      "from": 14,
+      "to": 15,
+      "updated": "2026-12-29T02:08:18.185845+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Botaniste",
+      "from": 46,
+      "to": 50,
+      "updated": "2026-12-29T02:08:18.185845+00:00"
+    },
+    {
+      "kind": "gear",
+      "job": "Botaniste",
+      "updated": "2026-12-29T02:08:18.185845+00:00",
+      "items": 12
+    },
     {
       "kind": "level",
       "job": "Botaniste",
