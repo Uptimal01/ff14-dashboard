@@ -11,6 +11,8 @@ const groups=[
     ['Mandats (facultatif)','XP · 15 min'],['Avancer dans l’épopée','Déblocages · 30 min']]},
   {id:'weekly',title:'Routine hebdomadaire',tasks:[['Carnet d’objectifs','XP et gils'],['Méga Cactpot','PGS'],['Carnet de Khloe (niveau 60, à débloquer)','XP et récompenses']]}
 ];
+const MAX_ROUTINE_TASKS=50,MAX_TIMER_MINUTES=10080;
+let routineEditor={context:'',group:'daily',editingId:null},timerViews=[];
 const jobs={"Combat":["Paladin","Guerrier","Chevalier noir","Pistosabreur","Mage blanc","Érudit","Astromancien","Sage","Moine","Chevalier dragon","Ninja","Samouraï","Faucheur","Vipère","Barde","Machiniste","Danseur","Mage noir","Invocateur","Mage rouge","Pictomancien","Mage bleu"],
 "Artisanat":["Menuisier","Forgeron","Armurier","Orfèvre","Tanneur","Couturier","Alchimiste","Cuisinier"],"Récolte":["Mineur","Botaniste","Pêcheur"]};
 const allJobs=Object.values(jobs).flat();
@@ -30,20 +32,46 @@ const cap=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
 function period(id,now=Date.now()){
   return id==='daily'?Math.floor((now-15*3600000)/86400000):Math.floor((now-Date.UTC(1970,0,6,8))/604800000);
 }
-function resetFor(group, state=manual){
-  const key=period(group.id), value=asObject(state?.[group.id]);
-  return {key,done:value.key===key?[...new Set(cap(value.done,group.tasks.length).filter(i=>Number.isInteger(i)&&i>=0&&i<group.tasks.length))]:[]};
+function defaultTasks(group){
+  const categories=group.id==='daily'?['Combat','Combat','Combat','Artisanat / récolte','Servants','Réputation','Mandats','Épopée']:['Progression','Gold Saucer','Progression'];
+  return group.tasks.map(([name,detail],id)=>({id,name,detail,category:categories[id]||'',timerMinutes:group.id==='daily'&&id===4?60:0}));
+}
+function sanitizeTasks(raw){
+  const result=[],ids=new Set();
+  for(const item of cap(raw,MAX_ROUTINE_TASKS)){
+    if(!Number.isInteger(item?.id)||item.id<0||item.id>=MAX_ROUTINE_TASKS||ids.has(item.id))continue;
+    const name=str(item.name,100).trim();if(!name)continue;
+    ids.add(item.id);
+    result.push({id:item.id,name,category:str(item.category,40).trim(),detail:str(item.detail,160).trim(),timerMinutes:int(item.timerMinutes,0,MAX_TIMER_MINUTES,0)});
+  }
+  return result;
+}
+function tasksFor(group,state=manual){
+  const raw=state?.[group.id+'Tasks'];
+  return Array.isArray(raw)?sanitizeTasks(raw):defaultTasks(group);
+}
+function timersFor(group,state=manual){
+  const raw=asObject(state?.[group.id+'Timers']),result={};
+  for(const task of tasksFor(group,state)){
+    const end=raw[task.id];
+    if(Number.isSafeInteger(end)&&end>0&&end<=8640000000000000)result[task.id]=end;
+  }
+  return result;
+}
+function resetFor(group,state=manual){
+  const key=period(group.id),value=asObject(state?.[group.id]),ids=new Set(tasksFor(group,state).map(t=>t.id));
+  return {key,done:value.key===key?[...new Set(cap(value.done,MAX_ROUTINE_TASKS).filter(i=>ids.has(i)))]:[]};
 }
 function emptyManual(){return {displayName:'',accent:'#d5ad60',portraitUrl:'',note:'',goalLevel:50,gil:0,poetics:0,
-  daily:resetFor(groups[0],{}),weekly:resetFor(groups[1],{}),goals:[],custom:[],mounts:[],minions:[],
-  gearNotes:{},manualLevels:{},hiddenSections:[],hiddenJobs:[]};}
+  daily:resetFor(groups[0],{}),weekly:resetFor(groups[1],{}),dailyTasks:defaultTasks(groups[0]),weeklyTasks:defaultTasks(groups[1]),dailyTimers:{},weeklyTimers:{},
+  goals:[],custom:[],mounts:[],minions:[],gearNotes:{},manualLevels:{},hiddenSections:[],hiddenJobs:[]};}
 function sanitize(raw){
   const d=asObject(raw), legacy=asObject(d.profile), out=emptyManual();
   out.displayName=str(d.displayName,80);out.accent=/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent:out.accent;
   out.portraitUrl=safeUrl(d.portraitUrl).slice(0,500);out.note=str(d.note,1000);
   out.goalLevel=int(d.goalLevel,1,100,50);out.gil=int(d.gil??legacy.gil,0,999999999999,0);
   out.poetics=int(d.poetics??legacy.poetics,0,2000,0);
-  for(const g of groups)out[g.id]=resetFor(g,d);
+  for(const g of groups){out[g.id+'Tasks']=tasksFor(g,d);out[g.id]=resetFor(g,d);out[g.id+'Timers']=timersFor(g,d);}
   for(const k of Object.keys(limits))out[k]=cap(d[k],limits[k]).map(x=>({name:str(x?.name,100).trim(),done:x?.done===true})).filter(x=>x.name);
   const targets=new Map();
   for(const g of cap(d.goals,40))if(typeof g?.job==='string'&&g.job.length<=80&&int(g.target,1,100,null))targets.set(g.job,Number(g.target));
@@ -121,22 +149,102 @@ function renderHeader(){
   $('remoteStatus').textContent=d.syncStatus==='non_configure'?'Renseigne l’identifiant du personnage dans config/characters.json.':
     (d.syncStatus==='erreur_cache'?'Dernière collecte valide : '+formatDate(d.updated)+' · Vérifié : '+formatDate(d.lastChecked)+' · '+(d.syncError||'Synchronisation en attente'):'Dernière collecte : '+formatDate(d.updated));
 }
-function renderRoutines(){
-  const app=$('app');app.replaceChildren();
-  for(const g of groups){
-    const current=resetFor(g),done=current.done, s=el('section');
-    s.append(el('h2',g.title),el('p',hasAccess()?done.length+' / '+g.tasks.length+' terminées':'Connecte-toi pour accéder à ton suivi.'));
-    const prog=el('progress');prog.max=g.tasks.length;prog.value=done.length;s.append(prog);
-    g.tasks.forEach((t,i)=>{
-      const l=el('label'),c=el('input');c.type='checkbox';c.checked=done.includes(i);c.disabled=!hasAccess();
-      c.onchange=()=>{const r=resetFor(g);r.done=c.checked?[...new Set([...r.done,i])]:r.done.filter(x=>x!==i);savePatch({[g.id]:r});};
-      const span=el('span',t[0]);span.append(el('small',t[1]));l.append(c,span);s.append(l);
-    });
-    const reset=el('button','Réinitialiser');reset.disabled=!hasAccess();reset.style.marginTop='16px';reset.onclick=()=>{if(confirm('Réinitialiser cette liste ?'))savePatch({[g.id]:{key:period(g.id),done:[]}});};s.append(reset);app.append(s);
-    $(g.id+'Count').textContent=hasAccess()?done.length+' / '+g.tasks.length:'—';
+function secondsLabel(ms){
+  const seconds=Math.max(0,Math.ceil(ms/1000));
+  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function updateTimerViews(now=Date.now()){
+  for(const v of timerViews){
+    const remaining=v.end-now;
+    v.label.textContent=v.end?(remaining>0?secondsLabel(remaining)+' restantes':'Terminé !'):'Prêt à démarrer';
+    v.label.className='timer-status'+(v.end&&remaining<=0?' timer-ready':'');
+    v.start.textContent=v.end&&remaining>0?'Redémarrer':v.end?'Relancer':'Démarrer';
   }
+}
+function sameRoutineOwner(pid,uid){return hasAccess()&&profile===pid&&currentUser.uid===uid;}
+function setTaskTimer(group,id,minutes){
+  if(!hasAccess()||!tasksFor(group).some(t=>t.id===id))return;
+  const timers=timersFor(group);
+  if(minutes===0){delete timers[id];}
+  else if(Number.isInteger(minutes)&&minutes>=1&&minutes<=MAX_TIMER_MINUTES){timers[id]=Date.now()+minutes*60000;}
+  else return;
+  return savePatch({[group.id+'Timers']:timers});
+}
+function renderRoutines(){
+  const app=$('app');app.replaceChildren();timerViews=[];
+  const access=hasAccess(),pid=profile,uid=currentUser?.uid;
+  for(const g of groups){
+    const state=access?manual:{},tasks=tasksFor(g,state),done=resetFor(g,state).done,timers=timersFor(g,state),s=el('section');
+    s.append(el('h2',g.title),el('p',access?done.length+' / '+tasks.length+' terminées':'Connecte-toi à ton profil pour accéder à ton suivi.'));
+    const prog=el('progress');prog.max=Math.max(1,tasks.length);prog.value=done.length;s.append(prog);
+    if(!tasks.length)s.append(el('p','Aucune tâche. Ajoutes-en avec Personnaliser.','empty'));
+    for(const t of tasks){
+      const row=el('div','','routine-task'),l=el('label'),c=el('input');c.type='checkbox';c.checked=done.includes(t.id);c.disabled=!access;
+      c.onchange=()=>{if(!sameRoutineOwner(pid,uid)||!tasksFor(g).some(x=>x.id===t.id))return;const r=resetFor(g);r.done=c.checked?[...new Set([...r.done,t.id])]:r.done.filter(x=>x!==t.id);savePatch({[g.id]:r});};
+      const span=el('span',t.name),detail=[t.category,t.detail].filter(Boolean).join(' · ');if(detail)span.append(el('small',detail));l.append(c,span);row.append(l);
+      if(access&&(t.timerMinutes>0||timers[t.id])){
+        const bar=el('div','','routine-timer'),timerLabel=el('span','','timer-status'),start=el('button','Démarrer'),stop=el('button','Effacer');
+        start.type=stop.type='button';
+        const duration=el('input');duration.type='number';duration.min='1';duration.max=String(MAX_TIMER_MINUTES);duration.step='1';duration.value=t.timerMinutes||60;duration.setAttribute('aria-label','Durée du compte à rebours en minutes pour '+t.name);
+        const minutesLabel=el('span','min','timer-unit');
+        start.onclick=()=>{if(!sameRoutineOwner(pid,uid))return;const n=int(duration.value,1,MAX_TIMER_MINUTES,null);if(!n){setNotice('Durée invalide : entre 1 et 10 080 minutes.',true);return;}if(timersFor(g)[t.id]>Date.now()&&!confirm('Redémarrer ce compte à rebours ?'))return;setTaskTimer(g,t.id,n);};
+        stop.disabled=!timers[t.id];stop.onclick=()=>{if(sameRoutineOwner(pid,uid))setTaskTimer(g,t.id,0);};
+        bar.append(timerLabel,duration,minutesLabel,start,stop);row.append(bar);timerViews.push({end:timers[t.id]||0,label:timerLabel,start});
+      }
+      s.append(row);
+    }
+    const controls=el('div','','routine-controls'),reset=el('button','Réinitialiser les cases');reset.type='button';reset.disabled=!access;
+    reset.onclick=()=>{if(sameRoutineOwner(pid,uid)&&confirm('Réinitialiser les cases de cette liste ? Les tâches et comptes à rebours sont conservés.'))savePatch({[g.id]:{key:period(g.id),done:[]}});};
+    controls.append(reset);
+    if(access){const edit=el('button','Personnaliser','action-primary');edit.type='button';edit.onclick=()=>{if(!sameRoutineOwner(pid,uid))return;show('admin');selectRoutineGroup(g.id);$('routinesAdmin').scrollIntoView?.({block:'start',behavior:'smooth'});};controls.append(edit);}
+    s.append(controls);app.append(s);
+    $(g.id+'Count').textContent=access?done.length+' / '+tasks.length:'—';
+  }
+  updateTimerViews();
   for(const k of ['gil','poetics']){
-    $(k).disabled=!hasAccess();if(document.activeElement!==$(k))$(k).value=hasAccess()?manual[k]:'';
+    $(k).disabled=!access;if(document.activeElement!==$(k))$(k).value=access?manual[k]:'';
+  }
+}
+function activeRoutineGroup(){return groups.find(g=>g.id===routineEditor.group)||groups[0];}
+function clearRoutineForm(){
+  routineEditor.editingId=null;
+  $('routineName').value='';$('routineCategory').value='';$('routineDetail').value='';$('routineMinutes').value='0';$('routineSubmit').textContent='Ajouter la tâche';$('routineCancel').hidden=true;
+}
+function selectRoutineGroup(id){
+  if(!groups.some(g=>g.id===id))return;
+  routineEditor.group=id;$('routinePeriod').value=id;clearRoutineForm();renderRoutineAdmin();
+}
+function editTask(task){
+  routineEditor.editingId=task.id;
+  $('routineName').value=task.name;$('routineCategory').value=task.category;$('routineDetail').value=task.detail;$('routineMinutes').value=String(task.timerMinutes);
+  $('routineSubmit').textContent='Enregistrer';$('routineCancel').hidden=false;$('routineName').focus?.();
+}
+async function saveRoutineTasks(group,tasks,{reset=false}={}){
+  if(!hasAccess())return false;
+  const field=group.id+'Tasks',clean=sanitizeTasks(tasks),next={...manual,[field]:clean},progress=reset?{key:period(group.id),done:[]}:resetFor(group,next),
+    timers=reset?{}:timersFor(group,next);
+  return savePatch({[field]:clean,[group.id]:progress,[group.id+'Timers']:timers});
+}
+function renderRoutineAdmin(){
+  const access=hasAccess(),context=access?currentUser.uid+'/'+profile:'';
+  $('routinesAdmin').hidden=!access;
+  if(routineEditor.context!==context){routineEditor={context,group:'daily',editingId:null};$('routinePeriod').value='daily';clearRoutineForm();}
+  if(!access){$('routineList').replaceChildren();return;}
+  const g=activeRoutineGroup(),tasks=tasksFor(g),pid=profile,uid=currentUser.uid,list=$('routineList');list.replaceChildren();
+  $('routineTotal').textContent=tasks.length+' / '+MAX_ROUTINE_TASKS+' tâches';
+  if(routineEditor.editingId!==null&&!tasks.some(t=>t.id===routineEditor.editingId))clearRoutineForm();
+  $('routineSubmit').disabled=routineEditor.editingId===null&&tasks.length>=MAX_ROUTINE_TASKS;
+  if(!tasks.length)list.append(el('p','Ta liste est vide. Ajoute une première tâche.','empty'));
+  for(const [i,t] of tasks.entries()){
+    const row=el('div','','routine-admin-row'),info=el('div','','routine-info'),actions=el('div','','routine-row-actions');
+    info.append(el('strong',t.name));
+    const meta=[t.category,t.detail,t.timerMinutes?'Minuteur : '+t.timerMinutes+' min':''].filter(Boolean).join(' · ');if(meta)info.append(el('small',meta));
+    const action=(title,handler,disabled=false,aria=title)=>{const b=el('button',title);b.type='button';b.setAttribute('aria-label',aria+' : '+t.name);b.disabled=disabled;b.onclick=()=>{if(sameRoutineOwner(pid,uid)&&activeRoutineGroup().id===g.id)handler();};actions.append(b);};
+    const move=direction=>{const current=tasksFor(g),index=current.findIndex(x=>x.id===t.id),to=index+direction;if(index<0||to<0||to>=current.length)return;[current[index],current[to]]=[current[to],current[index]];saveRoutineTasks(g,current);};
+    action('↑',()=>move(-1),i===0,'Monter');action('↓',()=>move(1),i===tasks.length-1,'Descendre');
+    action('Modifier',()=>{const task=tasksFor(g).find(x=>x.id===t.id);if(task)editTask(task);});
+    action('Supprimer',()=>{if(confirm('Supprimer « '+t.name+' » de cette routine ainsi que son minuteur ?'))saveRoutineTasks(g,tasksFor(g).filter(x=>x.id!==t.id));});
+    row.append(info,actions);list.append(row);
   }
 }
 function renderLists(){
@@ -228,6 +336,7 @@ function renderAdmin(){
       membershipStatus==='unassigned'?'Compte Google connecté, mais pas encore associé à un profil. Demande à l’administrateur Firebase de l’autoriser.':
       membershipStatus==='error'?'Impossible de vérifier l’autorisation. Les données privées restent verrouillées.':
       ownerProfile!==profile?'Ce compte n’a pas accès à ce profil. Sélectionne ton propre profil ou déconnecte-toi.':'Chargement de tes données personnelles…';
+  renderRoutineAdmin();
   if(!access)return;
   const fields=['displayName','accent','portraitUrl','goalLevel','note'];
   for(const key of fields)if(document.activeElement!==$(key))$(key).value=m[key];
@@ -251,7 +360,7 @@ function tick(){
   const now=Date.now(), daily=(period('daily',now)+1)*86400000+15*3600000,
   weekly=Date.UTC(1970,0,6,8)+(period('weekly',now)+1)*604800000;
   const count=n=>{const s=Math.max(0,Math.floor((n-now)/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(' : ');};
-  $('clock').textContent=count(daily);$('weeklyClock').textContent=count(weekly);
+  $('clock').textContent=count(daily);$('weeklyClock').textContent=count(weekly);updateTimerViews(now);
 }
 async function fetchJson(path){
   const response=await fetch(path+'?v='+Math.floor(Date.now()/30000),{cache:'no-cache'});
@@ -279,15 +388,17 @@ async function refreshRemote(){
   finally{if(generation===refreshGeneration){$('refreshRemote').disabled=false;renderAll();}}
 }
 async function savePatch(patch){
-  if(!hasAccess())return;
+  if(!hasAccess())return false;
   const pid=profile,uid=currentUser.uid,ref=fb.db.doc(fb.store,'players',pid);
   // update only changed top-level fields; never send remote data.
   writeCount++;status('Enregistrement en cours…');
   try{
     await fb.db.setDoc(ref,patch,{mergeFields:Object.keys(patch)});
     if(profile===pid&&currentUser?.uid===uid)status('Sauvegarde cloud confirmée.');
+    return true;
   }catch(err){
     if(profile===pid&&currentUser?.uid===uid){setNotice('Enregistrement refusé ou indisponible : '+(err.code||err.message),true);status('Modifications non confirmées.');}
+    return false;
   }finally{writeCount--;}
 }
 function watchManual(){
@@ -353,7 +464,7 @@ function importManual(raw){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Sauvegarde invalide.');
   if(raw.profilId&&raw.profilId!==profile)throw Error('Sauvegarde d’un autre profil.');
   const record=raw.manual||raw;
-  if(!['profile','daily','weekly','custom','goalLevel','goals','gearNotes','mounts','minions','displayName'].some(k=>Object.hasOwn(record,k)))throw Error('Données manuelles introuvables.');
+  if(!['profile','daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','custom','goalLevel','goals','gearNotes','mounts','minions','displayName'].some(k=>Object.hasOwn(record,k)))throw Error('Données manuelles introuvables.');
   if(confirm('Remplacer les données manuelles du profil '+profile+' ? Les données Lodestone resteront intactes.'))return savePatch(sanitize(record));
 }
 for(const b of document.querySelectorAll('nav button[data-page]'))b.onclick=()=>{show(b.dataset.page);scrollTo(0,0);};
@@ -388,9 +499,26 @@ $('adminForm').onsubmit=e=>{
   savePatch({displayName:$('displayName').value.trim().slice(0,80),accent:$('accent').value,portraitUrl,note:$('note').value.slice(0,1000),
     goalLevel:int($('goalLevel').value,1,100,50),hiddenSections:checked('hiddenSections'),hiddenJobs:checked('hiddenJobs')});
 };
+$('routinePeriod').onchange=()=>selectRoutineGroup($('routinePeriod').value);
+$('routineCancel').onclick=()=>{clearRoutineForm();renderRoutineAdmin();};
+$('routineRestore').onclick=()=>{
+  if(!hasAccess())return;const g=activeRoutineGroup();
+  if(confirm('Restaurer la liste d’origine ? Les tâches personnalisées, cases cochées et minuteurs de cette routine seront supprimés.')){clearRoutineForm();saveRoutineTasks(g,defaultTasks(g),{reset:true});}
+};
+$('routineForm').onsubmit=async e=>{
+  e.preventDefault();if(!hasAccess())return;
+  const g=activeRoutineGroup(),current=tasksFor(g),pid=profile,uid=currentUser.uid,editingId=routineEditor.editingId;
+  const name=$('routineName').value.trim().slice(0,100),category=$('routineCategory').value.trim().slice(0,40),detail=$('routineDetail').value.trim().slice(0,160),timerMinutes=int($('routineMinutes').value||'0',0,MAX_TIMER_MINUTES,null);
+  if(!name||timerMinutes===null){setNotice('Indique un nom et une durée valide (0 à 10 080 minutes).',true);return;}
+  let id=editingId;
+  if(id===null){const used=new Set(current.map(t=>t.id));id=Array.from({length:MAX_ROUTINE_TASKS},(_,i)=>i).find(i=>!used.has(i));if(id===undefined){setNotice('Limite de 50 tâches atteinte.',true);return;}}
+  else if(!current.some(t=>t.id===id)){setNotice('Cette tâche n’existe plus.',true);clearRoutineForm();return;}
+  const task={id,name,category,detail,timerMinutes},next=editingId===null?[...current,task]:current.map(t=>t.id===id?task:t);
+  if(await saveRoutineTasks(g,next)&&sameRoutineOwner(pid,uid)&&activeRoutineGroup().id===g.id&&routineEditor.editingId===editingId&&$('routineName').value.trim()===name){clearRoutineForm();renderRoutineAdmin();}
+};
 $('goalForm').onsubmit=e=>{e.preventDefault();if(!hasAccess())return;const job=$('goalJob').value,target=int($('goalTarget').value,1,100,null);
   if(job&&target)savePatch({goals:[...manual.goals.filter(x=>x.job!==job),{job,target}].slice(0,40)});};
-$('export').onclick=()=>{if(hasAccess())download({version:6,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
+$('export').onclick=()=>{if(hasAccess())download({version:6.2,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
 $('import').onchange=async e=>{const pid=profile;try{let file=e.target.files[0];if(!file)return;let raw=JSON.parse(await file.text());if(profile!==pid||!hasAccess())throw Error('Le profil a changé.');await importManual(raw);}catch(err){setNotice(err.message||'Sauvegarde invalide.',true);}finally{e.target.value='';}};
 $('legacyExport').onclick=()=>{const raw=legacyData();if(raw)download(raw,'ff14-ancienne-sauvegarde.json');};
 $('legacyImport').onclick=()=>{if(hasAccess()&&profile==='profil1'){try{importManual(legacyData());}catch(err){setNotice(err.message,true);}}};
