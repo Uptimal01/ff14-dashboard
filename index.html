@@ -28,14 +28,14 @@ body{background:radial-gradient(ellipse at 80% 0,#263953,transparent 55%),#0b101
 <small>PERSONNAGE LODESTONE</small><h1 class="profile-header-title" id="remoteName">Chargement…</h1>
 <p id="remoteWorld"></p><div id="characterMeta" class="character-meta"></div>
 <p id="personalNote" class="personal-note" hidden></p><p id="remoteStatus" class="status-line">Synchronisation en attente</p>
-<div class="toolbar"><button id="refreshRemote">Actualiser les données</button><a id="officialLink" href="#" hidden target="_blank" rel="noopener">Profil officiel ↗</a></div>
+<div class="toolbar"><button id="refreshRemote">Actualiser l’affichage</button><button id="syncLodestone" class="action-primary" type="button" disabled>Synchroniser le Lodestone</button><a id="officialLink" href="#" hidden target="_blank" rel="noopener">Profil officiel ↗</a></div><p id="syncProgress" class="status-line" role="status"></p>
 </div><img id="portrait" class="hero-portrait" hidden alt="Portrait du personnage"><span id="portraitPlaceholder" class="hero-avatar-placeholder">✧</span></div>
 <div class="meta-grid"><div><div class="eyebrow">RÉINITIALISATION QUOTIDIENNE</div><div id="clock" class="clock">—</div></div><div><div class="eyebrow">RÉINITIALISATION HEBDOMADAIRE</div><div id="weeklyClock" class="clock">—</div></div></div>
 </header>
 <div class="stats" data-screen="home"><div class="tile"><small>QUOTIDIEN</small><b id="dailyCount">—</b></div><div class="tile"><small>HEBDOMADAIRE</small><b id="weeklyCount">—</b></div>
 <div class="tile"><label for="gil"><small>GILS</small></label><input id="gil" type="number" min="0" max="999999999999" placeholder="—" disabled></div>
 <div class="tile"><label for="poetics"><small>POÉTIQUES</small></label><input id="poetics" type="number" min="0" max="2000" placeholder="—" disabled></div></div>
-<section data-screen="home" class="page"><h2>Progression vers tes objectifs</h2><div id="dynamicHome" class="dynamic"></div><div class="history"><h3>Derniers changements Lodestone</h3><ul id="changes" class="history"></ul></div></section>
+<section data-screen="home" class="page"><h2>Progression vers les objectifs</h2><div id="dynamicHome" class="dynamic"></div><div class="history"><h3>Derniers changements Lodestone</h3><ul id="changes" class="history"></ul></div></section>
 <div id="app" data-screen="home missions"></div>
 <section id="custom" data-screen="home missions" class="page"><h2>Objectifs personnalisés</h2><form id="customForm"><input required maxlength="100" placeholder="Nouvel objectif" disabled><button disabled>Ajouter</button></form><div id="customList" class="collection"></div></section>
 
@@ -58,7 +58,12 @@ body{background:radial-gradient(ellipse at 80% 0,#263953,transparent 55%),#0b101
 <section id="admin" data-screen="admin" class="page">
 <div class="admin-heading"><h2 id="adminTitle">Administration du profil</h2><button id="logout" hidden>Déconnexion</button></div>
 <div id="authMessage" class="notice">Configuration Firebase en attente.</div>
-<form id="loginForm" class="login-form" hidden><button id="googleLogin" class="action-primary" type="submit">Se connecter avec Google</button><p class="note">Aucun mot de passe supplémentaire. Seuls les comptes associés à un profil peuvent consulter ou modifier leur suivi personnel.</p></form>
+<form id="loginForm" class="login-form" hidden><button id="googleLogin" class="action-primary" type="submit">Se connecter avec Google</button><p class="note">Aucun mot de passe supplémentaire. Les comptes associés à un profil peuvent modifier leur propre suivi et consulter le suivi partagé des amis.</p></form>
+<div id="sharingPanel" class="admin-panel" hidden>
+<h3>Partage entre amis</h3>
+<p id="shareState" role="status"></p>
+<p class="note">Les comptes Google autorisés pourront lire tes gils, poétiques, routines et leurs détails, minuteurs, objectifs, montures, compagnons et niveaux manuels. Tes notes personnelles et d’équipement restent privées. Seul toi peux modifier ton suivi.</p>
+<button id="shareToggle" type="button">Partager mon suivi</button></div>
 <form id="adminForm" hidden>
 <div class="field-grid"><label class="field"><span>Pseudo</span><input id="displayName" maxlength="80"></label>
 <label class="field"><span>Couleur d’accent</span><input id="accent" type="color" value="#d5ad60"></label>
@@ -92,5 +97,5 @@ body{background:radial-gradient(ellipse at 80% 0,#263953,transparent 55%),#0b101
 <section id="settings" data-screen="settings" class="page"><h2>Sauvegarde</h2><p>Exporte tes données personnelles ou importe une sauvegarde dans ton profil connecté. Les données Lodestone ne sont jamais importées dans Firestore.</p>
 <div class="toolbar"><button id="export" disabled>Exporter mon suivi</button><label class="field"><span>Importer une sauvegarde</span><input type="file" id="import" accept=".json,application/json" disabled></label></div>
 <div id="legacyBlock" hidden><h3>Ancienne sauvegarde locale</h3><p>La sauvegarde de la version 5 demeure sur cet appareil. Tu peux l'exporter ou l'importer explicitement après connexion au profil 1.</p><div class="toolbar"><button id="legacyExport">Exporter l’ancienne sauvegarde</button><button id="legacyImport" disabled>Importer vers le profil 1</button></div></div></section>
-<footer><p id="status" role="status">Les données Lodestone sont publiques ; le suivi manuel est privé et nécessite une connexion.</p>Site non officiel · Version 6.3 · Réinitialisations UTC : 15 h chaque jour, mardi 8 h.</footer>
-</main><script src="./guides.js?v=6.3"></script><script type="module" src="./app.js?v=6.3"></script></body></html>
+<footer><p id="status" role="status">Les données Lodestone sont publiques ; le suivi manuel est privé par défaut et peut être partagé en lecture seule.</p>Site non officiel · Version 6.4 · Réinitialisations UTC : 15 h chaque jour, mardi 8 h.</footer>
+</main><script src="./guides.js?v=6.3"></script><script type="module" src="./app.js?v=6.4"></script></body></html>

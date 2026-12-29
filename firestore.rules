@@ -7,53 +7,99 @@ service cloud.firestore {
       return signedIn() && validProfile(p)
         && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.profilId == p;
     }
+    function approved() {
+      return signedIn()
+        && validProfile(get(/databases/$(database)/documents/members/$(request.auth.uid)).data.profilId);
+    }
     // Seul l'administrateur Firebase crée ou modifie ces associations via la console.
     match /members/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
     }
+    function routineProgress(r) {
+      return r is map && r.keys().hasOnly(['key','done']) && r.key is int
+        && r.done is list && r.done.size() <= 50
+        && r.done.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
+    }
+    function routineTasks(t) {
+      return t is list && t.size() <= 50;
+    }
+    function routineTimers(t) {
+      return t is map && t.size() <= 50
+        && t.keys().hasOnly(['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49']);
+    }
+    function manualOnly(d) {
+      return d.keys().hasOnly(['displayName','accent','portraitUrl','note','goalLevel',
+        'daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','gil','poetics','goals','custom','mounts','minions',
+        'gearNotes','manualLevels','hiddenSections','hiddenJobs','sharingEnabled'])
+        && (!('sharingEnabled' in d) || d.sharingEnabled is bool)
+        && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80))
+        && (!('accent' in d) || (d.accent is string && d.accent.matches('^#[0-9a-fA-F]{6}$')))
+        && (!('portraitUrl' in d) || (d.portraitUrl is string && d.portraitUrl.size() <= 500 && (d.portraitUrl == '' || d.portraitUrl.matches('^https://.+'))))
+        && (!('note' in d) || (d.note is string && d.note.size() <= 1000))
+        && (!('goalLevel' in d) || (d.goalLevel is int && d.goalLevel >= 1 && d.goalLevel <= 100))
+        && (!('gil' in d) || (d.gil is int && d.gil >= 0 && d.gil <= 999999999999))
+        && (!('poetics' in d) || (d.poetics is int && d.poetics >= 0 && d.poetics <= 2000))
+        && (!('daily' in d) || routineProgress(d.daily))
+        && (!('weekly' in d) || routineProgress(d.weekly))
+        && (!('dailyTasks' in d) || routineTasks(d.dailyTasks))
+        && (!('weeklyTasks' in d) || routineTasks(d.weeklyTasks))
+        && (!('dailyTimers' in d) || routineTimers(d.dailyTimers))
+        && (!('weeklyTimers' in d) || routineTimers(d.weeklyTimers))
+        && (!('goals' in d) || (d.goals is list && d.goals.size() <= 40))
+        && (!('custom' in d) || (d.custom is list && d.custom.size() <= 200))
+        && (!('mounts' in d) || (d.mounts is list && d.mounts.size() <= 500))
+        && (!('minions' in d) || (d.minions is list && d.minions.size() <= 500))
+        && (!('gearNotes' in d) || (d.gearNotes is map && d.gearNotes.size() <= 40))
+        && (!('manualLevels' in d) || (d.manualLevels is map && d.manualLevels.size() <= 40))
+        && (!('hiddenSections' in d) || (d.hiddenSections is list && d.hiddenSections.hasOnly(['missions','jobs','mounts','minions','gear'])))
+        && (!('hiddenJobs' in d) || (d.hiddenJobs is list && d.hiddenJobs.size() <= 40));
+    }
+    // Projection distincte : Firestore ne peut pas masquer des champs lors d'une lecture.
+    function sharedOnly(d, personal) {
+      return d.keys().hasOnly(['goalLevel','daily','weekly','dailyTasks','weeklyTasks',
+          'dailyTimers','weeklyTimers','gil','poetics','goals','custom','mounts','minions','manualLevels'])
+        && d.keys().hasAll(['goalLevel','daily','weekly','dailyTasks','weeklyTasks',
+          'dailyTimers','weeklyTimers','gil','poetics','goals','custom','mounts','minions','manualLevels'])
+        && d.goalLevel == personal.goalLevel && d.daily == personal.daily
+        && d.weekly == personal.weekly && d.dailyTasks == personal.dailyTasks
+        && d.weeklyTasks == personal.weeklyTasks && d.dailyTimers == personal.dailyTimers
+        && d.weeklyTimers == personal.weeklyTimers && d.gil == personal.gil
+        && d.poetics == personal.poetics && d.goals == personal.goals
+        && d.custom == personal.custom && d.mounts == personal.mounts
+        && d.minions == personal.minions && d.manualLevels == personal.manualLevels;
+    }
+    function sharing(d) { return 'sharingEnabled' in d && d.sharingEnabled == true; }
+    function consistentProjection(p, d) {
+      return sharing(d)
+        ? sharedOnly(getAfter(/databases/$(database)/documents/sharedPlayers/$(p)).data, d)
+        : !existsAfter(/databases/$(database)/documents/sharedPlayers/$(p));
+    }
     match /players/{p} {
-      function routineProgress(r) {
-        return r is map && r.keys().hasOnly(['key','done']) && r.key is int
-          && r.done is list && r.done.size() <= 50
-          && r.done.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
-      }
-      function routineTasks(t) {
-        return t is list && t.size() <= 50;
-      }
-      function routineTimers(t) {
-        return t is map && t.size() <= 50
-          && t.keys().hasOnly(['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49']);
-      }
-      function manualOnly(d) {
-        return d.keys().hasOnly(['displayName','accent','portraitUrl','note','goalLevel',
-          'daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','gil','poetics','goals','custom','mounts','minions',
-          'gearNotes','manualLevels','hiddenSections','hiddenJobs'])
-          && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80))
-          && (!('accent' in d) || (d.accent is string && d.accent.matches('^#[0-9a-fA-F]{6}$')))
-          && (!('portraitUrl' in d) || (d.portraitUrl is string && d.portraitUrl.size() <= 500 && (d.portraitUrl == '' || d.portraitUrl.matches('^https://.+'))))
-          && (!('note' in d) || (d.note is string && d.note.size() <= 1000))
-          && (!('goalLevel' in d) || (d.goalLevel is int && d.goalLevel >= 1 && d.goalLevel <= 100))
-          && (!('gil' in d) || (d.gil is int && d.gil >= 0 && d.gil <= 999999999999))
-          && (!('poetics' in d) || (d.poetics is int && d.poetics >= 0 && d.poetics <= 2000))
-          && (!('daily' in d) || routineProgress(d.daily))
-          && (!('weekly' in d) || routineProgress(d.weekly))
-          && (!('dailyTasks' in d) || routineTasks(d.dailyTasks))
-          && (!('weeklyTasks' in d) || routineTasks(d.weeklyTasks))
-          && (!('dailyTimers' in d) || routineTimers(d.dailyTimers))
-          && (!('weeklyTimers' in d) || routineTimers(d.weeklyTimers))
-          && (!('goals' in d) || (d.goals is list && d.goals.size() <= 40))
-          && (!('custom' in d) || (d.custom is list && d.custom.size() <= 200))
-          && (!('mounts' in d) || (d.mounts is list && d.mounts.size() <= 500))
-          && (!('minions' in d) || (d.minions is list && d.minions.size() <= 500))
-          && (!('gearNotes' in d) || (d.gearNotes is map && d.gearNotes.size() <= 40))
-          && (!('manualLevels' in d) || (d.manualLevels is map && d.manualLevels.size() <= 40))
-          && (!('hiddenSections' in d) || (d.hiddenSections is list && d.hiddenSections.hasOnly(['missions','jobs','mounts','minions','gear'])))
-          && (!('hiddenJobs' in d) || (d.hiddenJobs is list && d.hiddenJobs.size() <= 40));
-      }
       allow get: if owner(p);
-      allow create, update: if owner(p) && manualOnly(request.resource.data);
+      allow create, update: if owner(p) && manualOnly(request.resource.data)
+        && consistentProjection(p, request.resource.data);
       allow list, delete: if false;
+    }
+    match /sharedPlayers/{p} {
+      allow get: if approved() && validProfile(p);
+      allow list: if false;
+      allow create, update: if owner(p)
+        && sharing(getAfter(/databases/$(database)/documents/players/$(p)).data)
+        && sharedOnly(request.resource.data, getAfter(/databases/$(database)/documents/players/$(p)).data)
+        && manualOnly(request.resource.data);
+      allow delete: if owner(p)
+        && !sharing(getAfter(/databases/$(database)/documents/players/$(p)).data);
+    }
+    // Verrou global : demande au plus toutes les 10 minutes.
+    // Le Worker utilise le jeton Firebase de l'utilisateur ; aucune clé admin.
+    match /syncControl/lodestone {
+      allow get: if approved();
+      allow list, delete: if false;
+      allow create, update: if approved()
+        && request.resource.data.keys().hasOnly(['lastRequest'])
+        && request.resource.data.lastRequest == request.time
+        && (resource == null || request.time >= resource.data.lastRequest + duration.value(10, 'm'));
     }
     match /{document=**} { allow read, write: if false; }
   }
