@@ -13,6 +13,10 @@ const groups=[
 ];
 const MAX_ROUTINE_TASKS=50,MAX_TIMER_MINUTES=10080;
 let routineEditor={context:'',group:'daily',editingId:null},timerViews=[];
+const guideCatalog=Array.isArray(globalThis.FF14_GUIDES)?globalThis.FF14_GUIDES:[];
+const guideById=new Map(guideCatalog.map(g=>[g.id,g]));
+const defaultGuideIds={daily:['roulette-leveling','roulette-high','roulette-msq','gc-supply','retainers','allied-overview','leves','story'],weekly:['challenge-log','mega-cactpot','khloe']};
+let selectedGuideId=null,guideReturnPage=null;
 const jobs={"Combat":["Paladin","Guerrier","Chevalier noir","Pistosabreur","Mage blanc","Érudit","Astromancien","Sage","Moine","Chevalier dragon","Ninja","Samouraï","Faucheur","Vipère","Barde","Machiniste","Danseur","Mage noir","Invocateur","Mage rouge","Pictomancien","Mage bleu"],
 "Artisanat":["Menuisier","Forgeron","Armurier","Orfèvre","Tanneur","Couturier","Alchimiste","Cuisinier"],"Récolte":["Mineur","Botaniste","Pêcheur"]};
 const allJobs=Object.values(jobs).flat();
@@ -32,9 +36,93 @@ const cap=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
 function period(id,now=Date.now()){
   return id==='daily'?Math.floor((now-15*3600000)/86400000):Math.floor((now-Date.UTC(1970,0,6,8))/604800000);
 }
+function guideSearchText(value){return normalize(value).replace(/[’']/g,' ').replace(/[^a-z0-9]+/g,' ').trim();}
+function linkedGuide(task){
+  if(task?.guideId==='')return null;
+  if(guideById.has(task?.guideId))return guideById.get(task.guideId);
+  const name=guideSearchText(task?.name);
+  if(!name)return null;
+  const exact=guideCatalog.find(g=>guideSearchText(g.title)===name);
+  if(exact)return exact;
+  let best=null,score=0;
+  for(const g of guideCatalog)for(const alias of g.aliases||[]){
+    const term=guideSearchText(alias);
+    if(term&&(' '+name+' ').includes(' '+term+' ')&&term.length>score){best=g;score=term.length;}
+  }
+  return best;
+}
+function guideLevel(g){
+  if(g.level===null)return {status:'variable',text:'Niveau variable'};
+  const baseCombat=['Gladiateur','Maraudeur','Pugiliste','Maître d’hast',"Maître d'hast",'Maitre d hast','Archer','Surineur','Élémentaliste','Occultiste','Arcaniste'];
+  const combat=[...jobs.Combat.filter(n=>n!=='Mage bleu'),...baseCombat];
+  const eligible=g.kind==='Combat'?combat:g.kind==='Artisanat'?jobs.Artisanat:g.kind==='Récolte'?jobs.Récolte:[...allJobs,...baseCombat];
+  const levels=eligible.map(name=>officialJob(name)).filter(Number.isInteger);
+  if(!levels.length)return {status:'unknown',text:'Niveau non disponible'};
+  const value=Math.max(...levels);
+  return value>=g.level?{status:'met',text:'Niveau atteint · prérequis à vérifier'}:{status:'below',text:'Niveau relevé '+value+' · requis '+g.level};
+}
+function guideLevelLabel(g){return g.levelNote||(g.level===null?'Niveau variable':'Niv. '+g.level+(g.kind==='Combat'?' combat':''));}
+function guideMatches(g,query,category='all',level='all'){
+  if(category!=='all'&&g.category!==category)return false;
+  if(level!=='all'&&guideLevel(g).status!==level)return false;
+  const hay=guideSearchText([g.title,g.category,g.unlock,g.location,g.prereq,g.rewards,...(g.aliases||[]),...(g.steps||[])].join(' '));
+  return guideSearchText(query).split(' ').every(term=>!term||hay.includes(term));
+}
+function setupGuides(){
+  const categories=$('guideCategory'),selector=$('routineGuide');
+  for(const name of [...new Set(guideCatalog.map(g=>g.category))].sort((a,b)=>a.localeCompare(b,'fr'))){
+    const opt=el('option',name);opt.value=name;categories.append(opt);
+  }
+  for(const g of [...guideCatalog].sort((a,b)=>a.title.localeCompare(b.title,'fr'))){
+    const opt=el('option',g.title+' · '+guideLevelLabel(g));opt.value=g.id;selector.append(opt);
+  }
+  categories.value='all';$('guideLevel').value='all';selector.value='auto';
+}
+function openGuide(id,from=page){
+  if(!guideById.has(id)){setNotice('Guide indisponible.');return;}
+  selectedGuideId=id;guideReturnPage=['home','missions','jobs','mounts','minions','gear'].includes(from)?from:null;
+  $('guideSearch').value=guideById.get(id).title;$('guideCategory').value='all';$('guideLevel').value='all';
+  show('guides');scrollTo(0,0);
+}
+function prepareGuideTask(g){
+  if(!hasAccess()||!guideById.has(g.id))return;
+  show('admin');selectRoutineGroup(g.recommend||'daily');
+  $('routineName').value=g.title.slice(0,100);$('routineCategory').value=g.category.slice(0,40);$('routineGuide').value=g.id;
+  $('routineMinutes').value=String(g.timerMinutes||0);
+  $('routinesAdmin').scrollIntoView?.({block:'start',behavior:'smooth'});
+  $('routineName').focus?.();
+}
+function renderGuides(){
+  const list=$('guideList'),detail=$('guideDetail'),matches=guideCatalog.filter(g=>guideMatches(g,$('guideSearch').value,$('guideCategory').value||'all',$('guideLevel').value||'all'));
+  $('guideResultCount').textContent=matches.length+' fiche'+(matches.length===1?'':'s');
+  $('guideProfile').textContent='Niveaux relevés pour '+labelFor(profile)+'. Le Lodestone n’indique pas tous les déblocages : vérifie les quêtes en jeu.';
+  $('guideBack').hidden=!guideReturnPage; $('guideBack').textContent=guideReturnPage==='missions'?'Retour aux missions':'Retour';
+  list.replaceChildren();detail.replaceChildren();detail.hidden=!matches.length;
+  if(!matches.length){list.append(el('p','Aucun guide trouvé. Essaie un autre mot ou retire un filtre.','empty'));return;}
+  if(!matches.some(g=>g.id===selectedGuideId))selectedGuideId=matches[0].id;
+  for(const g of matches){
+    const b=el('button','','guide-card'+(selectedGuideId===g.id?' selected':''));b.type='button';
+    b.setAttribute('aria-pressed',String(selectedGuideId===g.id));b.append(el('strong',g.title),el('small',g.category+' · '+guideLevelLabel(g)));
+    const availability=guideLevel(g);b.append(el('span',availability.text,'guide-level '+availability.status));
+    b.onclick=()=>{selectedGuideId=g.id;renderGuides();$('guideDetail').scrollIntoView?.({block:'nearest',behavior:'smooth'});};
+    list.append(b);
+  }
+  const g=guideById.get(selectedGuideId),availability=guideLevel(g);
+  detail.append(el('div',g.category,'guide-category'),el('h2',g.title));
+  const chips=el('div','','guide-meta');chips.append(el('span',guideLevelLabel(g),'pill'),el('span',g.frequency,'pill'),el('span',availability.text,'guide-level '+availability.status));detail.append(chips);
+  const section=(title,value)=>{const box=el('div','','guide-fact');box.append(el('h3',title),el('p',value));detail.append(box);};
+  section('Déblocage',g.unlock);section('Où aller',g.location);section('Prérequis',g.prereq);
+  const steps=el('div','','guide-fact'),ol=el('ol');steps.append(el('h3','Comment faire'));
+  for(const text of g.steps)ol.append(el('li',text));steps.append(ol);detail.append(steps);
+  section('Récompenses',g.rewards);if(g.tip)section('À retenir',g.tip);
+  const sources=el('div','','guide-fact guide-sources');sources.append(el('h3','Sources et détails'));
+  for(const source of g.sources||[]){const url=safeUrl(source.url);if(!url)continue;const a=el('a',source.label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a);}
+  sources.append(el('small','Consultées le 28 décembre 2026. Les sites externes peuvent contenir des spoilers.'));detail.append(sources);
+  if(hasAccess()&&g.recommend){const b=el('button','Ajouter à ma routine '+(g.recommend==='weekly'?'hebdomadaire':'quotidienne'),'action-primary');b.type='button';b.onclick=()=>prepareGuideTask(g);detail.append(b);}
+}
 function defaultTasks(group){
   const categories=group.id==='daily'?['Combat','Combat','Combat','Artisanat / récolte','Servants','Réputation','Mandats','Épopée']:['Progression','Gold Saucer','Progression'];
-  return group.tasks.map(([name,detail],id)=>({id,name,detail,category:categories[id]||'',timerMinutes:group.id==='daily'&&id===4?60:0}));
+  return group.tasks.map(([name,detail],id)=>({id,name,detail,category:categories[id]||'',timerMinutes:group.id==='daily'&&id===4?60:0,guideId:defaultGuideIds[group.id][id]}));
 }
 function sanitizeTasks(raw){
   const result=[],ids=new Set();
@@ -42,7 +130,9 @@ function sanitizeTasks(raw){
     if(!Number.isInteger(item?.id)||item.id<0||item.id>=MAX_ROUTINE_TASKS||ids.has(item.id))continue;
     const name=str(item.name,100).trim();if(!name)continue;
     ids.add(item.id);
-    result.push({id:item.id,name,category:str(item.category,40).trim(),detail:str(item.detail,160).trim(),timerMinutes:int(item.timerMinutes,0,MAX_TIMER_MINUTES,0)});
+    const task={id:item.id,name,category:str(item.category,40).trim(),detail:str(item.detail,160).trim(),timerMinutes:int(item.timerMinutes,0,MAX_TIMER_MINUTES,0)};
+    if(item.guideId===''||guideById.has(item.guideId))task.guideId=item.guideId;
+    result.push(task);
   }
   return result;
 }
@@ -103,12 +193,13 @@ function labelFor(pid){const d=remote[pid]||{};return pid===profile&&hasAccess()
 function setNotice(message,err=false){$('notice').hidden=!message;$('notice').textContent=message;$('notice').classList.toggle('error',err);}
 function status(message){$('status').textContent=message;}
 function show(screen){
-  if(!['home','missions','jobs','mounts','minions','gear','admin','settings'].includes(screen))screen='home';
+  if(!['home','missions','jobs','mounts','minions','gear','guides','admin','settings'].includes(screen))screen='home';
   if(hasAccess()&&manual.hiddenSections.includes(screen))screen='home';
   page=screen;
   for(const panel of document.querySelectorAll('[data-screen]'))panel.hidden=!panel.dataset.screen.split(' ').includes(page)||(hasAccess()&&manual.hiddenSections.includes('missions')&&['app','custom'].includes(panel.id));
   document.querySelectorAll('nav button[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.hidden=hasAccess()&&manual.hiddenSections.includes(b.dataset.page);});
   if(page==='admin')renderAdmin();
+  if(page==='guides')renderGuides();
 }
 function switchProfile(pid){
   if(!profileIds.includes(pid)||pid===profile)return;
@@ -181,7 +272,12 @@ function renderRoutines(){
     for(const t of tasks){
       const row=el('div','','routine-task'),l=el('label'),c=el('input');c.type='checkbox';c.checked=done.includes(t.id);c.disabled=!access;
       c.onchange=()=>{if(!sameRoutineOwner(pid,uid)||!tasksFor(g).some(x=>x.id===t.id))return;const r=resetFor(g);r.done=c.checked?[...new Set([...r.done,t.id])]:r.done.filter(x=>x!==t.id);savePatch({[g.id]:r});};
-      const span=el('span',t.name),detail=[t.category,t.detail].filter(Boolean).join(' · ');if(detail)span.append(el('small',detail));l.append(c,span);row.append(l);
+      const span=el('span',t.name),detail=[t.category,t.detail].filter(Boolean).join(' · ');if(detail)span.append(el('small',detail));l.append(c,span);
+      const heading=el('div','','routine-task-head');heading.append(l);
+      const guide=linkedGuide(t);
+      if(guide){const button=el('button','Guide','guide-shortcut');button.type='button';button.setAttribute('aria-label','Guide : '+t.name);button.onclick=()=>openGuide(guide.id,page);heading.append(button);}
+      else if(access){const button=el('button','Associer un guide','guide-shortcut');button.type='button';button.onclick=()=>{if(!sameRoutineOwner(pid,uid))return;show('admin');selectRoutineGroup(g.id);const task=tasksFor(g).find(x=>x.id===t.id);if(task)editTask(task);$('routinesAdmin').scrollIntoView?.({block:'start',behavior:'smooth'});};heading.append(button);}
+      row.append(heading);
       if(access&&(t.timerMinutes>0||timers[t.id])){
         const bar=el('div','','routine-timer'),timerLabel=el('span','','timer-status'),start=el('button','Démarrer'),stop=el('button','Effacer');
         start.type=stop.type='button';
@@ -208,7 +304,7 @@ function renderRoutines(){
 function activeRoutineGroup(){return groups.find(g=>g.id===routineEditor.group)||groups[0];}
 function clearRoutineForm(){
   routineEditor.editingId=null;
-  $('routineName').value='';$('routineCategory').value='';$('routineDetail').value='';$('routineMinutes').value='0';$('routineSubmit').textContent='Ajouter la tâche';$('routineCancel').hidden=true;
+  $('routineName').value='';$('routineCategory').value='';$('routineDetail').value='';$('routineMinutes').value='0';$('routineGuide').value='auto';$('routineSubmit').textContent='Ajouter la tâche';$('routineCancel').hidden=true;
 }
 function selectRoutineGroup(id){
   if(!groups.some(g=>g.id===id))return;
@@ -216,7 +312,7 @@ function selectRoutineGroup(id){
 }
 function editTask(task){
   routineEditor.editingId=task.id;
-  $('routineName').value=task.name;$('routineCategory').value=task.category;$('routineDetail').value=task.detail;$('routineMinutes').value=String(task.timerMinutes);
+  $('routineName').value=task.name;$('routineCategory').value=task.category;$('routineDetail').value=task.detail;$('routineMinutes').value=String(task.timerMinutes);$('routineGuide').value=task.guideId===''?'none':guideById.has(task.guideId)?task.guideId:'auto';
   $('routineSubmit').textContent='Enregistrer';$('routineCancel').hidden=false;$('routineName').focus?.();
 }
 async function saveRoutineTasks(group,tasks,{reset=false}={}){
@@ -238,7 +334,7 @@ function renderRoutineAdmin(){
   for(const [i,t] of tasks.entries()){
     const row=el('div','','routine-admin-row'),info=el('div','','routine-info'),actions=el('div','','routine-row-actions');
     info.append(el('strong',t.name));
-    const meta=[t.category,t.detail,t.timerMinutes?'Minuteur : '+t.timerMinutes+' min':''].filter(Boolean).join(' · ');if(meta)info.append(el('small',meta));
+    const meta=[t.category,t.detail,t.timerMinutes?'Minuteur : '+t.timerMinutes+' min':'',linkedGuide(t)?'Guide : '+linkedGuide(t).title:''].filter(Boolean).join(' · ');if(meta)info.append(el('small',meta));
     const action=(title,handler,disabled=false,aria=title)=>{const b=el('button',title);b.type='button';b.setAttribute('aria-label',aria+' : '+t.name);b.disabled=disabled;b.onclick=()=>{if(sameRoutineOwner(pid,uid)&&activeRoutineGroup().id===g.id)handler();};actions.append(b);};
     const move=direction=>{const current=tasksFor(g),index=current.findIndex(x=>x.id===t.id),to=index+direction;if(index<0||to<0||to>=current.length)return;[current[index],current[to]]=[current[to],current[index]];saveRoutineTasks(g,current);};
     action('↑',()=>move(-1),i===0,'Monter');action('↓',()=>move(1),i===tasks.length-1,'Descendre');
@@ -467,7 +563,7 @@ function importManual(raw){
   if(!['profile','daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','custom','goalLevel','goals','gearNotes','mounts','minions','displayName'].some(k=>Object.hasOwn(record,k)))throw Error('Données manuelles introuvables.');
   if(confirm('Remplacer les données manuelles du profil '+profile+' ? Les données Lodestone resteront intactes.'))return savePatch(sanitize(record));
 }
-for(const b of document.querySelectorAll('nav button[data-page]'))b.onclick=()=>{show(b.dataset.page);scrollTo(0,0);};
+for(const b of document.querySelectorAll('nav button[data-page]'))b.onclick=()=>{guideReturnPage=null;show(b.dataset.page);scrollTo(0,0);};
 $('refreshRemote').onclick=refreshRemote;
 for(const k of ['gil','poetics'])$(k).onchange=()=>{const value=int($(k).value,0,k==='poetics'?2000:999999999999,null);if(value===null){setNotice('Montant invalide.',true);renderRoutines();}else savePatch({[k]:value});};
 for(const k of Object.keys(limits))$(k+'Form').onsubmit=e=>{
@@ -513,16 +609,23 @@ $('routineForm').onsubmit=async e=>{
   let id=editingId;
   if(id===null){const used=new Set(current.map(t=>t.id));id=Array.from({length:MAX_ROUTINE_TASKS},(_,i)=>i).find(i=>!used.has(i));if(id===undefined){setNotice('Limite de 50 tâches atteinte.',true);return;}}
   else if(!current.some(t=>t.id===id)){setNotice('Cette tâche n’existe plus.',true);clearRoutineForm();return;}
-  const task={id,name,category,detail,timerMinutes},next=editingId===null?[...current,task]:current.map(t=>t.id===id?task:t);
+  const task={id,name,category,detail,timerMinutes},chosen=$('routineGuide').value;
+  if(chosen==='none')task.guideId='';else if(guideById.has(chosen))task.guideId=chosen;
+  const next=editingId===null?[...current,task]:current.map(t=>t.id===id?task:t);
   if(await saveRoutineTasks(g,next)&&sameRoutineOwner(pid,uid)&&activeRoutineGroup().id===g.id&&routineEditor.editingId===editingId&&$('routineName').value.trim()===name){clearRoutineForm();renderRoutineAdmin();}
 };
 $('goalForm').onsubmit=e=>{e.preventDefault();if(!hasAccess())return;const job=$('goalJob').value,target=int($('goalTarget').value,1,100,null);
   if(job&&target)savePatch({goals:[...manual.goals.filter(x=>x.job!==job),{job,target}].slice(0,40)});};
-$('export').onclick=()=>{if(hasAccess())download({version:6.2,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
+$('export').onclick=()=>{if(hasAccess())download({version:6.3,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
 $('import').onchange=async e=>{const pid=profile;try{let file=e.target.files[0];if(!file)return;let raw=JSON.parse(await file.text());if(profile!==pid||!hasAccess())throw Error('Le profil a changé.');await importManual(raw);}catch(err){setNotice(err.message||'Sauvegarde invalide.',true);}finally{e.target.value='';}};
 $('legacyExport').onclick=()=>{const raw=legacyData();if(raw)download(raw,'ff14-ancienne-sauvegarde.json');};
 $('legacyImport').onclick=()=>{if(hasAccess()&&profile==='profil1'){try{importManual(legacyData());}catch(err){setNotice(err.message,true);}}};
 try{const selected=localStorage.getItem('ff14-profile-selected');if(profileIds.includes(selected))profile=selected;}catch{}
+setupGuides();
+for(const [button,id] of [['mountGuide','chocobo-mount'],['minionGuide','minions'],['gearGuide','glamour']])$(button).onclick=()=>openGuide(id,page);
+$('guideSearch').oninput=()=>renderGuides();$('guideCategory').onchange=()=>renderGuides();$('guideLevel').onchange=()=>renderGuides();
+$('guideClear').onclick=()=>{$('guideSearch').value='';$('guideCategory').value='all';$('guideLevel').value='all';renderGuides();};
+$('guideBack').onclick=()=>{const screen=guideReturnPage||'missions';guideReturnPage=null;show(screen);scrollTo(0,0);};
 renderAll();tick();setInterval(tick,1000);
 let lastPeriods=groups.map(g=>period(g.id)).join(',');
 setInterval(()=>{const periods=groups.map(g=>period(g.id)).join(',');if(periods!==lastPeriods){lastPeriods=periods;renderRoutines();}},15000);
