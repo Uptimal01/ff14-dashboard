@@ -2,12 +2,12 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T04:19:29.739158+00:00",
-  "updated": "2026-12-29T04:19:29.739158+00:00",
+  "lastChecked": "2026-12-29T07:42:12.246163+00:00",
+  "updated": "2026-12-29T07:42:12.246163+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798517654",
-  "activeJob": "Botaniste",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798530051",
+  "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": null,
   "grandCompany": null,
@@ -130,7 +130,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-28T23:26:18.446815+00:00",
+      "updated": "2026-12-29T07:42:12.246163+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:02:13.438578+00:00",
@@ -565,7 +565,7 @@
       ]
     }
   },
-  "gear_status": "Équipement enregistré : Botaniste",
+  "gear_status": "Équipement enregistré : Mage blanc",
   "recentChanges": [
     {
       "kind": "level",
@@ -619,8 +619,8 @@
           "name": "Loup de l'ombre"
         }
       ],
-      "lastChecked": "2026-12-29T04:19:37.771433+00:00",
-      "updated": "2026-12-29T04:19:38.005933+00:00"
+      "lastChecked": "2026-12-29T07:42:20.635302+00:00",
+      "updated": "2026-12-29T07:42:21.337762+00:00"
     },
     "minions": {
       "status": "ok",
@@ -663,8 +663,8 @@
           "name": "Vincent miniature"
         }
       ],
-      "lastChecked": "2026-12-29T04:19:38.005949+00:00",
-      "updated": "2026-12-29T04:19:38.579298+00:00"
+      "lastChecked": "2026-12-29T07:42:21.337778+00:00",
+      "updated": "2026-12-29T07:42:21.622035+00:00"
     }
   },
   "privacy": {
