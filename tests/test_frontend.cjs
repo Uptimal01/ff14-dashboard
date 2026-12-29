@@ -157,6 +157,37 @@ const run=s=>vm.runInContext(s,context);
   run('show("home")');
 
   assert(nodes.gil.disabled);assert.equal(run('hasAccess()'),false);
+  // V6.5 — collections officielles indépendantes des suivis Firestore.
+  run(`remote.profil1={...remote.profil1,lodestoneId:"123",name:"Joueur A",collections:{
+    mounts:{status:"ok",total:2,items:[{id:"a".repeat(40),name:"Monture commune"},{id:"b".repeat(40),name:"Monture A"}]},
+    minions:{status:"ok",total:0,items:[]}}};
+    remote.profil2={...remote.profil2,lodestoneId:"456",name:"Joueur B",collections:{
+    mounts:{status:"names_pending",total:2,items:[{id:"a".repeat(40),name:"Monture commune"},{id:"c".repeat(40),name:""}]},
+    minions:{status:"private",total:null,items:[]}}};
+    renderAll();switchProfile("profil1");show("mounts");
+    $("comparemounts").value="profil2";$("comparemounts").onchange()`);
+  assert.equal(run('officialCollection("profil1","mounts").total'),2);
+  assert.equal(run('officialCollection("profil1","minions").total'),0);
+  assert.equal(run('officialCollection("profil2","minions").total'),null);
+  assert.equal(run('compareCollections(officialCollection("profil1","minions"),officialCollection("profil2","minions"))'),null);
+  assert.equal(run('compareCollections(officialCollection("profil1","mounts"),officialCollection("profil2","mounts")).common'),1);
+  assert(nodes.officialmountsList.textContent.includes('Monture A'));
+  assert(nodes.officialmountsList.textContent.includes('Nom en attente'));
+  assert(nodes.comparemountsSummary.textContent.includes('En commun'));
+  assert.equal(nodes.officialmountsList.children.length,3);
+  nodes.filtermounts.value='right';nodes.filtermounts.onchange();
+  assert.equal(nodes.officialmountsList.children.length,1);
+  assert(nodes.officialmountsList.textContent.includes('Joueur B'));
+  nodes.clearmounts.onclick();
+  nodes.searchmounts.value='commune';nodes.searchmounts.oninput();
+  assert.equal(nodes.officialmountsList.children.length,1);
+  assert(nodes.officialmountsList.textContent.includes('Monture commune'));
+  nodes.clearmounts.onclick();
+  run('remote.profil2.collections.mounts.status="incomplete";renderOfficialCollections()');
+  assert(nodes.filtermounts.disabled,'incomplete lists must not claim missing mounts');
+  assert(nodes.comparemountsSummary.textContent.includes('Comparaison indisponible'));
+  assert(!nodes.officialmountsList.textContent.includes('Nom en attente'));
+  assert(nodes.collectionOverview.textContent.includes('Privée'));
   // Le popup Google est simulé : la connexion seule ne donne aucun droit.
   run(`globalThis.callbacks={};globalThis.popupCalls=0;fb={
     authorization:{},provider:{},auth:{signInWithPopup:async()=>{popupCalls++;}},

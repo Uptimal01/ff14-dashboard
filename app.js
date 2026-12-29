@@ -3,6 +3,8 @@ const el=(tag, text='', cls='')=>{ const x=document.createElement(tag); if(text!
 const append=(parent,...children)=>parent.append(...children);
 const profileIds=['profil1','profil2','profil3'];
 // Uniquement les données de jeu expressément partagées. Jamais les notes privées.
+const collectionKinds={mounts:{label:'Montures',path:'mount'},minions:{label:'Mascottes',path:'minion'}};
+const collectionLabels={ok:'À jour',names_pending:'Noms en cours de récupération',incomplete:'Liste incomplète',private:'Privée',unavailable:'Indisponible',pending:'En attente de collecte',not_configured:'Personnage non configuré'};
 const sharedKeys=['goalLevel','daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','gil','poetics','goals','custom','mounts','minions','manualLevels'];
 const projectShared=state=>Object.fromEntries(sharedKeys.filter(k=>Object.hasOwn(state,k)).map(k=>[k,state[k]]));
 let syncEndpoint='',syncBusy=false,syncMessage='',syncPollUntil=0,syncBaseline={},syncPolling=false;
@@ -26,7 +28,7 @@ let selectedGuideId=null,guideReturnPage=null;
 const jobs={"Combat":["Paladin","Guerrier","Chevalier noir","Pistosabreur","Mage blanc","Érudit","Astromancien","Sage","Moine","Chevalier dragon","Ninja","Samouraï","Faucheur","Vipère","Barde","Machiniste","Danseur","Mage noir","Invocateur","Mage rouge","Pictomancien","Mage bleu"],
 "Artisanat":["Menuisier","Forgeron","Armurier","Orfèvre","Tanneur","Couturier","Alchimiste","Cuisinier"],"Récolte":["Mineur","Botaniste","Pêcheur"]};
 const allJobs=Object.values(jobs).flat();
-const screens={missions:'Missions',jobs:'Classes',mounts:'Montures',minions:'Compagnons',gear:'Équipement'};
+const screens={missions:'Missions',jobs:'Classes',mounts:'Montures',minions:'Mascottes',gear:'Équipement'};
 const limits={custom:200,mounts:500,minions:500};
 let profile='profil1', page='home', remote={}, configs={}, manual=null, ownerProfile=null,
   currentUser=null, fb=null, stopSnapshot=null, stopMembership=null, membershipStatus="idle", ready=false, authGeneration=0, refreshGeneration=0, writeCount=0;
@@ -355,6 +357,99 @@ function renderRoutineAdmin(){
     row.append(info,actions);list.append(row);
   }
 }
+function officialCollection(pid,kind){
+  const d=remote[pid]||{},raw=asObject(asObject(d.collections)[kind]),status=Object.hasOwn(collectionLabels,raw.status)?raw.status:d.lodestoneId?'pending':'not_configured';
+  const available=['ok','names_pending','incomplete'].includes(status);
+  const total=available&&Number.isInteger(raw.total)&&raw.total>=0&&raw.total<=10000?raw.total:null;
+  const items=[],seen=new Set();
+  if(available&&total!==null)for(const v of cap(raw.items,10000)){
+    if(typeof v?.id!=='string'||!/^[0-9a-f]{40}$/.test(v.id)||seen.has(v.id))continue;
+    seen.add(v.id);items.push({id:v.id,name:str(v.name,160).trim()});
+  }
+  const complete=total!==null&&['ok','names_pending'].includes(status)&&items.length===total;
+  return {status,total,items,complete,updated:raw.updated};
+}
+function compareCollections(a,b){
+  if(!a.complete||!b.complete)return null;
+  const left=new Map(a.items.map(x=>[x.id,x])),right=new Map(b.items.map(x=>[x.id,x]));
+  const rows=[];
+  for(const id of new Set([...left.keys(),...right.keys()])){
+    const l=left.get(id),r=right.get(id);
+    rows.push({id,name:l?.name||r?.name||'',side:l&&r?'common':l?'left':'right'});
+  }
+  return {rows,common:rows.filter(x=>x.side==='common').length,left:rows.filter(x=>x.side==='left').length,right:rows.filter(x=>x.side==='right').length};
+}
+function collectionDescription(c){
+  if(c.status==='private')return 'Collection non publique sur le Lodestone.';
+  if(c.status==='unavailable')return 'Impossible de vérifier la collection. Aucun ancien total présenté comme actuel.';
+  if(c.status==='incomplete')return 'Total relevé ; liste des identifiants incomplète. Comparaison désactivée.';
+  if(c.status==='names_pending')return 'Identifiants confirmés ; certains noms seront obtenus lors de prochaines collectes.';
+  if(c.status==='not_configured')return 'Personnage non configuré.';
+  if(c.status==='pending')return 'Aucune collecte officielle pour le moment. Lance une synchronisation Lodestone.';
+  return 'Données publiques relevées sur le Lodestone.';
+}
+function renderCollectionOverview(){
+  const box=$('collectionOverview');box.replaceChildren();
+  for(const pid of profileIds){
+    const card=el('article','','collection-overview-card');
+    card.append(el('h3',remote[pid]?.name||profileLabels[pid]));
+    const counts=el('div','','collection-counts');
+    for(const [kind,meta] of Object.entries(collectionKinds)){
+      const c=officialCollection(pid,kind),b=el('button','','collection-count-button');
+      b.type='button';b.append(el('strong',c.total===null?'—':number.format(c.total)),el('span',meta.label));
+      if(c.total===null)b.append(el('small',collectionLabels[c.status]));
+      b.onclick=()=>{switchProfile(pid);show(kind);scrollTo(0,0);};
+      counts.append(b);
+    }
+    card.append(counts);box.append(card);
+  }
+}
+function renderOfficialCollection(kind){
+  const meta=collectionKinds[kind],a=officialCollection(profile,kind),other=$('compare'+kind);
+  const available=profileIds.filter(p=>p!==profile&&remote[p]?.lodestoneId);
+  // Conserve l'ami choisi quand on revient sur la page.
+  const before=other.value;other.replaceChildren();
+  const noChoice=el('option','Aucune comparaison');noChoice.value='';other.append(noChoice);
+  for(const pid of available){const option=el('option',remote[pid]?.name||profileLabels[pid]);option.value=pid;other.append(option);}
+  if(other.dataset.profile===profile&&other.dataset.initialized==='yes'&&(available.includes(before)||before===''))other.value=before;
+  else other.value=available[0]||'';
+  other.dataset.profile=profile;
+  other.dataset.initialized=available.length?'yes':'no';
+  const pidB=other.value,b=pidB?officialCollection(pidB,kind):null;
+  const comparison=b?compareCollections(a,b):null;
+  const currentLabel=remote[profile]?.name||profileLabels[profile],otherLabel=pidB?(remote[pidB]?.name||profileLabels[pidB]):'';
+  $('official'+kind+'Title').textContent=currentLabel+' — '+(a.total===null?'—':number.format(a.total))+' '+meta.label.toLowerCase();
+  $('official'+kind+'State').textContent=collectionDescription(a)+(a.updated&&a.total!==null?' Collecte : '+formatDate(a.updated)+'.':'');
+  const link=$('official'+kind+'Link'),lid=remote[profile]?.lodestoneId||configs[profile]?.lodestoneId||'';
+  link.hidden=!/^\d+$/.test(lid);if(!link.hidden)link.href='https://fr.finalfantasyxiv.com/lodestone/character/'+lid+'/'+meta.path+'/';
+  const summary=$('compare'+kind+'Summary');summary.replaceChildren();
+  if(pidB){
+    if(comparison){
+      for(const [label,count] of [['En commun',comparison.common],['Seulement '+currentLabel,comparison.left],['Seulement '+otherLabel,comparison.right]]){
+        const tile=el('div','','collection-metric');tile.append(el('strong',number.format(count)),el('span',label));summary.append(tile);
+      }
+    }else summary.append(el('p','Comparaison indisponible : les deux collections doivent être publiques et entièrement relevées. '+otherLabel+' : '+collectionLabels[b.status]+'.','note'));
+  }
+  const filter=$('filter'+kind);filter.disabled=!comparison;
+  if(!comparison)filter.value='all';
+  const query=normalize($('search'+kind).value);
+  const mode=filter.value||'all',rows=comparison?comparison.rows:a.items.map(x=>({...x,side:'left'}));
+  const visible=rows.filter(x=>(mode==='all'||x.side===mode)&&(!query||normalize(x.name||'Nom en attente').includes(query)))
+    .sort((x,y)=>Number(!x.name)-Number(!y.name)||x.name.localeCompare(y.name,'fr')||x.id.localeCompare(y.id));
+  const list=$('official'+kind+'List');list.replaceChildren();
+  if(!visible.length)list.append(el('p',rows.length?'Aucun résultat pour ces filtres.':a.total===0?'Aucun objet débloqué.':'Aucun objet officiel vérifié à afficher.','empty'));
+  for(const x of visible){
+    const row=el('div','','official-collection-row');row.append(el('span',x.name||'Nom en attente'));
+    if(comparison){const labels={common:'Commun',left:currentLabel,right:otherLabel};row.append(el('small',labels[x.side],'collection-tag '+x.side));}
+    else row.append(el('small','Débloqué','collection-tag common'));
+    list.append(row);
+  }
+  $('official'+kind+'Count').textContent=visible.length+' '+(visible.length===1?'résultat':'résultats')+(comparison?' · collections combinées':' · collection sélectionnée');
+}
+function renderOfficialCollections(){
+  renderCollectionOverview();
+  for(const kind of Object.keys(collectionKinds))renderOfficialCollection(kind);
+}
 function renderLists(){
   for(const k of Object.keys(limits)){
     const list=$(k+'List'),form=$(k+'Form');list.replaceChildren();
@@ -469,7 +564,7 @@ function renderSettings(){
   $('legacyBlock').hidden=!legacy||profile!=='profil1'||Boolean(currentUser&&ownerProfile!==profile);$('legacyImport').disabled=!(a&&profile==='profil1');
 }
 function renderAll(){
-  renderPlayers();renderHeader();renderRoutines();renderLists();renderJobs();renderGoals();renderGear();renderAdmin();renderSettings();
+  renderPlayers();renderHeader();renderRoutines();renderLists();renderOfficialCollections();renderJobs();renderGoals();renderGear();renderAdmin();renderSettings();
   $('accountStatus').textContent=hasAccess()?'Connecté · '+profile:currentUser?(ownerProfile?(canView()?'Lecture seule · '+labelFor(profile):ready?'Suivi non partagé':'Chargement du profil…'):'Compte Google connecté · accès en attente'):'Mode consultation';
   renderSync();
   show(page);
@@ -521,7 +616,7 @@ function renderSync(){
 }
 async function loadSyncEndpoint(){
   try{
-    const cfg=await fetchJson('./config/lodestone-sync.json'),u=new URL(cfg.endpoint);
+    const cfg=await fetchPublicData('./config/lodestone-sync.json'),u=new URL(cfg.endpoint);
     if(u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password&&u.pathname==='/sync'&&!u.search&&!u.hash)syncEndpoint=u.href;
   }catch{}
   renderSync();
@@ -660,7 +755,7 @@ function importManual(raw){
   if(confirm('Remplacer les données manuelles du profil '+profile+' ? Les données Lodestone resteront intactes.')){const restored=sanitize(record);delete restored.sharingEnabled;return savePatch(restored);}
 }
 for(const b of document.querySelectorAll('nav button[data-page]'))b.onclick=()=>{guideReturnPage=null;show(b.dataset.page);scrollTo(0,0);};
-$('refreshRemote').onclick=refreshRemote;
+$('refreshRemote').onclick=()=>{refreshRemote();if(!syncEndpoint)loadSyncEndpoint();};
 $('shareToggle').onclick=async()=>{
   if(!hasAccess()||writeCount)return;
   const enable=!manual.sharingEnabled;
@@ -719,7 +814,7 @@ $('routineForm').onsubmit=async e=>{
 };
 $('goalForm').onsubmit=e=>{e.preventDefault();if(!hasAccess())return;const job=$('goalJob').value,target=int($('goalTarget').value,1,100,null);
   if(job&&target)savePatch({goals:[...manual.goals.filter(x=>x.job!==job),{job,target}].slice(0,40)});};
-$('export').onclick=()=>{if(hasAccess())download({version:6.4,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
+$('export').onclick=()=>{if(hasAccess())download({version:6.5,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
 $('import').onchange=async e=>{const pid=profile;try{let file=e.target.files[0];if(!file)return;let raw=JSON.parse(await file.text());if(profile!==pid||!hasAccess())throw Error('Le profil a changé.');await importManual(raw);}catch(err){setNotice(err.message||'Sauvegarde invalide.',true);}finally{e.target.value='';}};
 $('legacyExport').onclick=()=>{const raw=legacyData();if(raw)download(raw,'ff14-ancienne-sauvegarde.json');};
 $('legacyImport').onclick=()=>{if(hasAccess()&&profile==='profil1'){try{importManual(legacyData());}catch(err){setNotice(err.message,true);}}};
@@ -729,6 +824,12 @@ for(const [button,id] of [['mountGuide','chocobo-mount'],['minionGuide','minions
 $('guideSearch').oninput=()=>renderGuides();$('guideCategory').onchange=()=>renderGuides();$('guideLevel').onchange=()=>renderGuides();
 $('guideClear').onclick=()=>{$('guideSearch').value='';$('guideCategory').value='all';$('guideLevel').value='all';renderGuides();};
 $('guideBack').onclick=()=>{const screen=guideReturnPage||'missions';guideReturnPage=null;show(screen);scrollTo(0,0);};
+for(const kind of Object.keys(collectionKinds)){
+  $('compare'+kind).onchange=()=>renderOfficialCollection(kind);
+  $('filter'+kind).onchange=()=>renderOfficialCollection(kind);
+  $('search'+kind).oninput=()=>renderOfficialCollection(kind);
+  $('clear'+kind).onclick=()=>{$('search'+kind).value='';$('filter'+kind).value='all';renderOfficialCollection(kind);};
+}
 renderAll();tick();setInterval(tick,1000);setInterval(pollLodestone,30000);
 let lastPeriods=groups.map(g=>period(g.id)).join(',');
 setInterval(()=>{const periods=groups.map(g=>period(g.id)).join(',');if(periods!==lastPeriods){lastPeriods=periods;renderRoutines();}},15000);

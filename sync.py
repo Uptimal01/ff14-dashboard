@@ -11,6 +11,11 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parent
 DIR = ROOT / "data/lodestone"
 PROFILES = ("profil1", "profil2", "profil3")
+COLLECTIONS = {"mounts": "mount", "minions": "minion"}
+MAX_COLLECTION_TOTAL = 10000
+# Au plus 48 nouveaux noms par exécution, mutualisés entre les profils.
+# Les identifiants et totaux sont disponibles dès la première collecte.
+MAX_NEW_COLLECTION_NAMES = 48
 DOMAIN = "https://fr.finalfantasyxiv.com"
 SLOTS = {0:"Arme principale",1:"Arme secondaire",2:"Tête",3:"Torse",4:"Mains",
          6:"Jambes",7:"Pieds",8:"Boucles d’oreilles",9:"Collier",10:"Bracelets",
@@ -32,11 +37,15 @@ def write(path, data):
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(path)
 
+def empty_collection(status="pending", checked=None):
+    return {"status":status,"total":None,"items":[],"lastChecked":checked,"updated":None}
+
 def empty(pid, lid):
     return dict(profilId=pid, lodestoneId=lid, syncStatus="non_configure" if not lid else "erreur_cache",
                 lastChecked=None, updated=None, name="", world="", portrait="", activeJob=None,
                 averageIlvl=None, freeCompany=None, grandCompany=None, title=None,
                 jobs={}, gear_by_job={}, gear_status="Aucune collecte", recentChanges=[],
+                collections={k:empty_collection("pending" if lid else "not_configured") for k in COLLECTIONS},
                 privacy={"profile":"unknown","jobs":"unknown","gear":"unknown","freeCompany":"unknown","grandCompany":"unknown","title":"unknown"})
 
 def clean_item(item):
@@ -146,6 +155,113 @@ def get(s, url, *, tooltip=False, referer=None):
     r.raise_for_status()
     return BeautifulSoup(r.text,"html.parser")
 
+def collection_tooltip_path(kind, lid, item_id):
+    return f"/lodestone/character/{lid}/{kind}/tooltip/{item_id}"
+
+def parse_collection(root, key, lid):
+    """Identifiants officiels, indépendants du joueur. Aucun texte descriptif ni image copié."""
+    kind = COLLECTIONS[key]
+    content = root.select_one(".character__content.selected, .character__content")
+    if not content:
+        raise ValueError("Section de collection introuvable")
+    total_el = content.select_one(".minion__sort__total span")
+    if not total_el:
+        message = content.get_text(" ",strip=True)
+        if explicit_private(content) or re.search(r"priv[ée]e?|non publi|n.a pas rendu.{0,60}public|not publicly|not public|private",message,re.I):
+            return "private", None, []
+        raise ValueError("Total de collection absent")
+    total_text = re.sub(r"[\s,]", "", total_el.get_text(strip=True))
+    if not total_text.isdigit() or int(total_text)>MAX_COLLECTION_TOTAL:
+        raise ValueError("Total de collection invalide")
+    total = int(total_text)
+    pattern = re.compile(re.escape(collection_tooltip_path(kind,lid,""))+r"([0-9a-f]{40})/?",re.I)
+    found = {}
+    rows = content.select(f"li.{kind}__list_icon[data-tooltip_href]")
+    for row in rows:
+        endpoint = row.get("data-tooltip_href","")
+        u = urlsplit(urljoin(DOMAIN, endpoint))
+        if u.scheme!="https" or u.netloc!=urlsplit(DOMAIN).netloc or u.query or u.fragment:
+            continue
+        match=pattern.fullmatch(u.path)
+        if match:
+            item_id=match.group(1).lower()
+            found[item_id]={"id":item_id,"name":""}
+    # Un total fiable peut être affiché même si la liste est incomplète.
+    # Ne jamais déduire les objets manquants d'une liste partielle.
+    complete=len(found)==total and len(rows)==total
+    return ("ok" if complete else "incomplete"),total,list(found.values())
+
+def collection_page(s, url, *, referer=None, tooltip=False):
+    """Ne suit pas une redirection vers une autre fiche ou une page de connexion."""
+    from bs4 import BeautifulSoup
+    headers={"X-Requested-With":"XMLHttpRequest","Referer":referer} if tooltip else {}
+    r=s.get(url, timeout=(10,20),headers=headers)
+    r.raise_for_status()
+    final=urlsplit(r.url)
+    expected=urlsplit(url)
+    if final.scheme!="https" or final.netloc!=expected.netloc or final.path.rstrip("/")!=expected.path.rstrip("/"):
+        raise ValueError("Page Lodestone redirigée")
+    return BeautifulSoup(r.text,"html.parser")
+
+class CollectionNames:
+    def __init__(self, previous=(), budget=MAX_NEW_COLLECTION_NAMES):
+        self.cache = {}
+        self.remaining = budget
+        self.failures = 0
+        for d in previous:
+            collections=d.get("collections",{})
+            if not isinstance(collections,dict): continue
+            for kind in COLLECTIONS:
+                group=collections.get(kind,{})
+                if not isinstance(group,dict): continue
+                items=group.get("items",[])
+                if not isinstance(items,list): continue
+                for item in items:
+                    if not isinstance(item,dict): continue
+                    i,n=item.get("id"),item.get("name")
+                    if isinstance(i,str) and re.fullmatch(r"[0-9a-f]{40}",i) and isinstance(n,str) and n.strip() and len(n)<=160:
+                        self.cache[(kind,i)]=n.strip()
+
+    def name(self, s, key, lid, item_id, page):
+        cache_key=(key,item_id)
+        if cache_key in self.cache: return self.cache[cache_key]
+        if self.remaining<=0 or self.failures>=3: return ""
+        self.remaining-=1
+        kind=COLLECTIONS[key]
+        try:
+            url=DOMAIN+collection_tooltip_path(kind,lid,item_id)
+            details=collection_page(s,url,tooltip=True,referer=page)
+            name=txt(details,f"h4.{kind}__header__label")
+            if not name or len(name)>160: raise ValueError("Nom de collection introuvable")
+            self.cache[cache_key]=name
+            return name
+        except Exception:
+            self.failures+=1
+            return ""
+        finally:
+            time.sleep(0.45)
+
+def collect_collection(s, key, lid, names):
+    checked=now()
+    url=f"{DOMAIN}/lodestone/character/{lid}/{COLLECTIONS[key]}/"
+    try:
+        if not re.fullmatch(r"\d+",lid): raise ValueError("ID Lodestone invalide")
+        root=collection_page(s,url)
+        status,total,items=parse_collection(root,key,lid)
+        if status=="private": return empty_collection("private",checked)
+        for item in items:
+            item["name"]=names.name(s,key,lid,item["id"],url)
+        if status=="ok" and any(not item["name"] for item in items):
+            status="names_pending"
+        return {"status":status,"total":total,"items":items,"lastChecked":checked,"updated":now()}
+    except Exception as exc:
+        # Si l'accès n'est plus vérifiable, ne republie pas les anciennes possessions.
+        print(f"  {key}: {type(exc).__name__}: {str(exc)[:180]}")
+        return empty_collection("unavailable",checked)
+
+def collect_collections(s,lid,names):
+    return {key:collect_collection(s,key,lid,names) for key in COLLECTIONS}
+
 def collect(s, pid, lid, old):
     if not re.fullmatch(r"\d+", lid):
         raise ValueError("ID Lodestone invalide : chiffres uniquement")
@@ -226,7 +342,7 @@ def collect(s, pid, lid, old):
     d["syncStatus"]="ok"
     return d
 
-def sync_profile(pid,lid,s=None):
+def sync_profile(pid,lid,s=None,names=None):
     old=cached(pid,lid)
     checked = now()
     if not lid:
@@ -238,6 +354,10 @@ def sync_profile(pid,lid,s=None):
             result={**old,"syncStatus":"erreur_cache","lastChecked":checked,
                     "syncError":f"{type(exc).__name__}: {str(exc)[:250]}"}
             print(f"{pid}: {result['syncError']}")
+    # Les collections sont indépendantes des niveaux et de l'équipement.
+    if lid and s is not None and re.fullmatch(r"\d+",lid):
+        result["collections"]=collect_collections(s,lid,names if names is not None else CollectionNames([old]))
+        for k,v in result["collections"].items(): print(f"{pid}: {k}: {v['status']} ({v['total'] if v['total'] is not None else '—'})")
     write(DIR/f"{pid}.json",result)
     if pid=="profil1": write(ROOT/"character.json",result)
     print(f"{pid}: {result['syncStatus']}")
@@ -248,11 +368,12 @@ def main():
     if not all(isinstance(config.get(pid),dict) for pid in PROFILES):
         raise ValueError("config/characters.json doit contenir les 3 profils")
     results=[]
+    names=CollectionNames([cached(pid,str(config[pid].get("lodestoneId") or "").strip()) for pid in PROFILES])
     with session() as s:
         for i,pid in enumerate(PROFILES):
             lid=str(config[pid].get("lodestoneId") or "").strip()
             if i and lid: time.sleep(4)
-            results.append(sync_profile(pid,lid,s))
+            results.append(sync_profile(pid,lid,s,names))
     write(DIR/"index.json",{p["profilId"]:{k:p[k] for k in ("profilId","lodestoneId","name","world","syncStatus","lastChecked","updated")} for p in results})
 
 if __name__=="__main__": main()
