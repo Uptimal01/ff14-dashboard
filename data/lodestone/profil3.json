@@ -2,7 +2,7 @@
   "profilId": "profil3",
   "lodestoneId": "",
   "syncStatus": "non_configure",
-  "lastChecked": "2026-12-29T19:17:33.508635+00:00",
+  "lastChecked": "2026-12-29T19:20:54.329330+00:00",
   "updated": null,
   "name": "",
   "world": "",
@@ -19,9 +19,11 @@
   "achievements": {
     "status": "not_configured",
     "total": null,
+    "reportedTotal": null,
+    "points": null,
     "items": [],
     "pages": 0,
-    "lastChecked": "2026-12-29T19:17:33.508635+00:00",
+    "lastChecked": "2026-12-29T19:20:54.329330+00:00",
     "updated": null
   },
   "progressHistory": [],
