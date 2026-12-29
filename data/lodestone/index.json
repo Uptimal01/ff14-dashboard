@@ -5,8 +5,8 @@
     "name": "Nululupa Tatalupa",
     "world": "Sargatanas [Aether]",
     "syncStatus": "ok",
-    "lastChecked": "2026-12-29T20:50:45.549500+00:00",
-    "updated": "2026-12-29T20:50:45.549500+00:00"
+    "lastChecked": "2026-12-29T20:52:41.556337+00:00",
+    "updated": "2026-12-29T20:52:41.556337+00:00"
   },
   "profil2": {
     "profilId": "profil2",
@@ -14,8 +14,8 @@
     "name": "Isolde Montclair",
     "world": "Sargatanas [Aether]",
     "syncStatus": "ok",
-    "lastChecked": "2026-12-29T20:51:00.905754+00:00",
-    "updated": "2026-12-29T20:51:00.905754+00:00"
+    "lastChecked": "2026-12-29T20:52:57.166212+00:00",
+    "updated": "2026-12-29T20:52:57.166212+00:00"
   },
   "profil3": {
     "profilId": "profil3",
@@ -23,7 +23,7 @@
     "name": "",
     "world": "",
     "syncStatus": "non_configure",
-    "lastChecked": "2026-12-29T20:51:11.191111+00:00",
+    "lastChecked": "2026-12-29T20:53:07.533307+00:00",
     "updated": null
   }
 }
