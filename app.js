@@ -2,6 +2,12 @@ const $ = id => document.getElementById(id);
 const el=(tag, text='', cls='')=>{ const x=document.createElement(tag); if(text!==undefined)x.textContent=text; if(cls)x.className=cls; return x; };
 const append=(parent,...children)=>parent.append(...children);
 const profileIds=['profil1','profil2','profil3'];
+// Uniquement les données de jeu expressément partagées. Jamais les notes privées.
+const sharedKeys=['goalLevel','daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','gil','poetics','goals','custom','mounts','minions','manualLevels'];
+const projectShared=state=>Object.fromEntries(sharedKeys.filter(k=>Object.hasOwn(state,k)).map(k=>[k,state[k]]));
+let syncEndpoint='',syncBusy=false,syncMessage='',syncPollUntil=0,syncBaseline={},syncPolling=false;
+const rawRepository='https://raw.githubusercontent.com/Uptimal01/ff14-dashboard/main/';
+
 const profileLabels={profil1:'Joueur 1',profil2:'Ami 1',profil3:'Ami 2'};
 const groups=[
   {id:'daily',title:'Routine quotidienne',tasks:[
@@ -154,7 +160,7 @@ function resetFor(group,state=manual){
 }
 function emptyManual(){return {displayName:'',accent:'#d5ad60',portraitUrl:'',note:'',goalLevel:50,gil:0,poetics:0,
   daily:resetFor(groups[0],{}),weekly:resetFor(groups[1],{}),dailyTasks:defaultTasks(groups[0]),weeklyTasks:defaultTasks(groups[1]),dailyTimers:{},weeklyTimers:{},
-  goals:[],custom:[],mounts:[],minions:[],gearNotes:{},manualLevels:{},hiddenSections:[],hiddenJobs:[]};}
+  goals:[],custom:[],mounts:[],minions:[],gearNotes:{},manualLevels:{},hiddenSections:[],hiddenJobs:[],sharingEnabled:false};}
 function sanitize(raw){
   const d=asObject(raw), legacy=asObject(d.profile), out=emptyManual();
   out.displayName=str(d.displayName,80);out.accent=/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent:out.accent;
@@ -176,12 +182,14 @@ function sanitize(raw){
   if(!out.gearNotes['Mage blanc']&&Object.keys(asObject(d.gear)).length){
     out.gearNotes['Mage blanc']=Object.entries(asObject(d.gear)).map(([k,v])=>k+': '+String(v)).join('\n').slice(0,3000);
   }
+  out.sharingEnabled=d.sharingEnabled===true;
   out.hiddenSections=[...new Set(cap(d.hiddenSections,20).filter(x=>Object.hasOwn(screens,x)))];
   out.hiddenJobs=[...new Set(cap(d.hiddenJobs,40).filter(x=>typeof x==='string'&&x.length<=80))];
   return out;
 }
 function legacyData(){try{const raw=localStorage.getItem('ff14-dashboard-v1');return raw?JSON.parse(raw):null;}catch{return null;}}
 function hasAccess(){return Boolean(fb&&currentUser&&ownerProfile===profile&&ready&&manual);}
+function canView(){return Boolean(fb&&currentUser&&profileIds.includes(ownerProfile)&&ready&&manual);}
 function data(){return remote[profile]||{};}
 function officialJob(name,d=data()){
   const aliases={'Chevalier dragon':['dragon'],'Vipère':['rodeur vipere','rodeur vipère'],'Pistosabreur':['gunbreaker']};
@@ -249,7 +257,7 @@ function updateTimerViews(now=Date.now()){
     const remaining=v.end-now;
     v.label.textContent=v.end?(remaining>0?secondsLabel(remaining)+' restantes':'Terminé !'):'Prêt à démarrer';
     v.label.className='timer-status'+(v.end&&remaining<=0?' timer-ready':'');
-    v.start.textContent=v.end&&remaining>0?'Redémarrer':v.end?'Relancer':'Démarrer';
+    if(v.start)v.start.textContent=v.end&&remaining>0?'Redémarrer':v.end?'Relancer':'Démarrer';
   }
 }
 function sameRoutineOwner(pid,uid){return hasAccess()&&profile===pid&&currentUser.uid===uid;}
@@ -263,12 +271,12 @@ function setTaskTimer(group,id,minutes){
 }
 function renderRoutines(){
   const app=$('app');app.replaceChildren();timerViews=[];
-  const access=hasAccess(),pid=profile,uid=currentUser?.uid;
+  const access=hasAccess(),view=canView(),pid=profile,uid=currentUser?.uid;
   for(const g of groups){
-    const state=access?manual:{},tasks=tasksFor(g,state),done=resetFor(g,state).done,timers=timersFor(g,state),s=el('section');
-    s.append(el('h2',g.title),el('p',access?done.length+' / '+tasks.length+' terminées':'Connecte-toi à ton profil pour accéder à ton suivi.'));
+    const state=view?manual:{},tasks=tasksFor(g,state),done=resetFor(g,state).done,timers=timersFor(g,state),s=el('section');
+    s.append(el('h2',g.title),el('p',view?done.length+' / '+tasks.length+' terminées'+(access?'':' · Lecture seule'):'Suivi personnel non disponible.'));
     const prog=el('progress');prog.max=Math.max(1,tasks.length);prog.value=done.length;s.append(prog);
-    if(!tasks.length)s.append(el('p','Aucune tâche. Ajoutes-en avec Personnaliser.','empty'));
+    if(!tasks.length)s.append(el('p','Aucune tâche.','empty'));
     for(const t of tasks){
       const row=el('div','','routine-task'),l=el('label'),c=el('input');c.type='checkbox';c.checked=done.includes(t.id);c.disabled=!access;
       c.onchange=()=>{if(!sameRoutineOwner(pid,uid)||!tasksFor(g).some(x=>x.id===t.id))return;const r=resetFor(g);r.done=c.checked?[...new Set([...r.done,t.id])]:r.done.filter(x=>x!==t.id);savePatch({[g.id]:r});};
@@ -278,6 +286,10 @@ function renderRoutines(){
       if(guide){const button=el('button','Guide','guide-shortcut');button.type='button';button.setAttribute('aria-label','Guide : '+t.name);button.onclick=()=>openGuide(guide.id,page);heading.append(button);}
       else if(access){const button=el('button','Associer un guide','guide-shortcut');button.type='button';button.onclick=()=>{if(!sameRoutineOwner(pid,uid))return;show('admin');selectRoutineGroup(g.id);const task=tasksFor(g).find(x=>x.id===t.id);if(task)editTask(task);$('routinesAdmin').scrollIntoView?.({block:'start',behavior:'smooth'});};heading.append(button);}
       row.append(heading);
+      if(view&&!access&&timers[t.id]){
+        const bar=el('div','','routine-timer'),timerLabel=el('span','','timer-status');
+        bar.append(timerLabel);row.append(bar);timerViews.push({end:timers[t.id],label:timerLabel});
+      }
       if(access&&(t.timerMinutes>0||timers[t.id])){
         const bar=el('div','','routine-timer'),timerLabel=el('span','','timer-status'),start=el('button','Démarrer'),stop=el('button','Effacer');
         start.type=stop.type='button';
@@ -291,14 +303,14 @@ function renderRoutines(){
     }
     const controls=el('div','','routine-controls'),reset=el('button','Réinitialiser les cases');reset.type='button';reset.disabled=!access;
     reset.onclick=()=>{if(sameRoutineOwner(pid,uid)&&confirm('Réinitialiser les cases de cette liste ? Les tâches et comptes à rebours sont conservés.'))savePatch({[g.id]:{key:period(g.id),done:[]}});};
-    controls.append(reset);
+    if(access)controls.append(reset);
     if(access){const edit=el('button','Personnaliser','action-primary');edit.type='button';edit.onclick=()=>{if(!sameRoutineOwner(pid,uid))return;show('admin');selectRoutineGroup(g.id);$('routinesAdmin').scrollIntoView?.({block:'start',behavior:'smooth'});};controls.append(edit);}
-    s.append(controls);app.append(s);
-    $(g.id+'Count').textContent=access?done.length+' / '+tasks.length:'—';
+    if(access)s.append(controls);app.append(s);
+    $(g.id+'Count').textContent=view?done.length+' / '+tasks.length:'—';
   }
   updateTimerViews();
   for(const k of ['gil','poetics']){
-    $(k).disabled=!access;if(document.activeElement!==$(k))$(k).value=access?manual[k]:'';
+    $(k).disabled=!access;if(!access||document.activeElement!==$(k))$(k).value=view?manual[k]:'';
   }
 }
 function activeRoutineGroup(){return groups.find(g=>g.id===routineEditor.group)||groups[0];}
@@ -347,26 +359,26 @@ function renderLists(){
   for(const k of Object.keys(limits)){
     const list=$(k+'List'),form=$(k+'Form');list.replaceChildren();
     for(const i of form.elements)i.disabled=!hasAccess();
-    if(!hasAccess()){list.append(el('div','Suivi privé. Connecte-toi à ce profil.','empty'));continue;}
-    const values=manual[k];
+    if(!canView()){list.append(el('div','Suivi non disponible ou non partagé.','empty'));continue;}
+    const values=manual[k],access=hasAccess(),pid=profile,uid=currentUser?.uid;
     for(const [idx,item] of values.entries()){
-      const row=el('div','','entry'),check=el('input');check.type='checkbox';check.checked=item.done;
-      check.onchange=()=>savePatch({[k]:manual[k].map((x,i)=>i===idx?{...x,done:check.checked}:x)});
+      const row=el('div','','entry'),check=el('input');check.type='checkbox';check.checked=item.done;check.disabled=!access;
+      check.onchange=()=>{if(sameRoutineOwner(pid,uid))savePatch({[k]:manual[k].map((x,i)=>i===idx?{...x,done:check.checked}:x)});};
       const span=el('span',item.name);if(item.done)span.style.textDecoration='line-through';
-      const b=el('button','×');b.setAttribute('aria-label','Supprimer '+item.name);b.onclick=()=>savePatch({[k]:manual[k].filter((_,i)=>idx!==i)});
-      row.append(check,span,b);list.append(row);
+      const b=el('button','×');b.setAttribute('aria-label','Supprimer '+item.name);b.onclick=()=>{if(sameRoutineOwner(pid,uid))savePatch({[k]:manual[k].filter((_,i)=>idx!==i)});};
+      row.append(check,span);if(access)row.append(b);list.append(row);
     }
     if(!values.length)list.append(el('div','Aucun élément pour le moment.','empty'));
   }
 }
 function jobCard(name){
-  const row=el('div','','job-card'),v=officialJob(name),legacy=hasAccess()?manual.manualLevels[name]:null,target=hasAccess()?manual.goals.find(x=>x.job===name)?.target||manual.goalLevel:50;
+  const row=el('div','','job-card'),v=officialJob(name),legacy=canView()?manual.manualLevels[name]:null,target=canView()?manual.goals.find(x=>x.job===name)?.target||manual.goalLevel:50;
   row.append(el('h3',name),el('b',v===null?'—':number.format(v)),el('p',v===null?(legacy?'Ancien niveau manuel : '+legacy:'Non renseigné sur le Lodestone'):'Niveau officiel'));
   if(v!==null){const p=el('progress');p.max=target;p.value=Math.min(v,target);row.append(p,el('p',v>=target?'Objectif atteint':'Objectif '+target+' · '+(target-v)+' niveau(x)'));}
   return row;
 }
 function renderJobs(){
-  const box=$('classBox');box.replaceChildren();$('globalGoal').textContent='Objectif : niveau '+(hasAccess()?manual.goalLevel:50);
+  const box=$('classBox');box.replaceChildren();$('globalGoal').textContent='Objectif : niveau '+(canView()?manual.goalLevel:50);
   const hidden=hasAccess()?manual.hiddenJobs:[], used=new Set();
   for(const [cat,names] of Object.entries(jobs)){
     const filtered=names.filter(n=>!hidden.includes(n));if(!filtered.length)continue;
@@ -377,8 +389,8 @@ function renderJobs(){
 }
 function renderGoals(){
   const box=$('dynamicHome');box.replaceChildren();
-  const custom=hasAccess()?manual.goals:[];
-  const goalList=custom.length?custom:Object.keys(asObject(data().jobs)).map(job=>({job,target:hasAccess()?manual.goalLevel:50}));
+  const custom=canView()?manual.goals:[];
+  const goalList=custom.length?custom:Object.keys(asObject(data().jobs)).map(job=>({job,target:canView()?manual.goalLevel:50}));
   for(const g of goalList.filter(g=>!(hasAccess()&&manual.hiddenJobs.includes(g.job)))){
     const v=officialJob(g.job),row=el('div','','dynamic-row');
     row.append(el('b',g.job+' · '+(v??'—')+' / '+g.target));
@@ -419,21 +431,30 @@ function renderGear(){
     for(const h of cap(gear.history,20))history.append(el('p',formatDate(h.updated)+' — '+cap(h.items,50).map(x=>x.name).join(', ')));
     box.append(history);
   }
-  const n=$('gearNote');if(document.activeElement!==n)n.value=hasAccess()?manual.gearNotes[job]||'':'';n.disabled=!hasAccess();$('gearForm').querySelector('button').disabled=!hasAccess();
+  const n=$('gearNote');if(!hasAccess()||document.activeElement!==n)n.value=hasAccess()?manual.gearNotes[job]||'':'';n.disabled=!hasAccess();$('gearForm').querySelector('button').disabled=!hasAccess();
 }
 function renderAdmin(){
   const access=hasAccess(),m=manual||emptyManual();
   $('adminTitle').textContent='Administration — '+labelFor(profile);
   $('loginForm').hidden=!fb||Boolean(currentUser);
   $('logout').hidden=!currentUser;$('adminForm').hidden=!access;$('goalAdmin').hidden=!access;
+  $('sharingPanel').hidden=!access;
+  $('shareToggle').disabled=!access||writeCount>0;
+  $('shareToggle').textContent=m.sharingEnabled?'Arrêter le partage':'Partager mon suivi';
+  $('shareState').textContent=m.sharingEnabled?'Partage actif · lecture seule pour les comptes autorisés.':'Partage désactivé · ton suivi reste privé.';
   $('authMessage').hidden=access;$('authMessage').textContent=!fb?'Firebase n’est pas encore configuré. Le Lodestone reste disponible en mode consultation.':
     !currentUser?'Connecte-toi avec Google pour accéder à tes propres données.':
       membershipStatus==='checking'?'Vérification de l’autorisation du compte…':
       membershipStatus==='unassigned'?'Compte Google connecté, mais pas encore associé à un profil. Demande à l’administrateur Firebase de l’autoriser.':
       membershipStatus==='error'?'Impossible de vérifier l’autorisation. Les données privées restent verrouillées.':
-      ownerProfile!==profile?'Ce compte n’a pas accès à ce profil. Sélectionne ton propre profil ou déconnecte-toi.':'Chargement de tes données personnelles…';
+      ownerProfile!==profile?(canView()?'Tu consultes ce profil en lecture seule. Seul son propriétaire peut le modifier.':ready?'Ce joueur ne partage pas son suivi pour le moment.':'Chargement du suivi partagé…'):'Chargement de tes données personnelles…';
   renderRoutineAdmin();
-  if(!access)return;
+  if(!access){
+    for(const field of ['displayName','portraitUrl','goalLevel','note'])$(field).value='';
+    $('accent').value='#d5ad60';
+    for(const id of ['hiddenSections','hiddenJobs','goalList'])$(id).replaceChildren();
+    return;
+  }
   const fields=['displayName','accent','portraitUrl','goalLevel','note'];
   for(const key of fields)if(document.activeElement!==$(key))$(key).value=m[key];
   for(const [target,values,selected] of [['hiddenSections',Object.entries(screens),m.hiddenSections],['hiddenJobs',namesForJobs().map(v=>[v,v]),m.hiddenJobs]]){
@@ -445,11 +466,12 @@ function renderAdmin(){
 }
 function renderSettings(){
   const a=hasAccess(),legacy=legacyData();$('export').disabled=!a;$('import').disabled=!a;
-  $('legacyBlock').hidden=!legacy||profile!=='profil1';$('legacyImport').disabled=!(a&&profile==='profil1');
+  $('legacyBlock').hidden=!legacy||profile!=='profil1'||Boolean(currentUser&&ownerProfile!==profile);$('legacyImport').disabled=!(a&&profile==='profil1');
 }
 function renderAll(){
   renderPlayers();renderHeader();renderRoutines();renderLists();renderJobs();renderGoals();renderGear();renderAdmin();renderSettings();
-  $('accountStatus').textContent=hasAccess()?'Connecté · '+profile:currentUser?(ownerProfile?'Compte connecté · autre profil':'Compte Google connecté · accès en attente'):'Mode consultation';
+  $('accountStatus').textContent=hasAccess()?'Connecté · '+profile:currentUser?(ownerProfile?(canView()?'Lecture seule · '+labelFor(profile):ready?'Suivi non partagé':'Chargement du profil…'):'Compte Google connecté · accès en attente'):'Mode consultation';
+  renderSync();
   show(page);
 }
 function tick(){
@@ -463,17 +485,25 @@ async function fetchJson(path){
   if(!response.ok)throw new Error('HTTP '+response.status);
   return response.json();
 }
+async function fetchPublicData(path){
+  if(globalThis.location?.hostname==='uptimal01.github.io'){
+    try{return await fetchJson(rawRepository+path.replace(/^\.\//,''));}catch{}
+  }
+  return fetchJson(path);
+}
 async function refreshRemote(){
   const generation=++refreshGeneration;$('refreshRemote').disabled=true;
   try{
-    const cfg=await fetchJson('./config/characters.json');if(generation!==refreshGeneration)return;configs=cfg;
+    const cfg=await fetchPublicData('./config/characters.json');if(generation!==refreshGeneration)return;configs=cfg;
     await Promise.all(profileIds.map(async pid=>{
       const lid=String(configs[pid]?.lodestoneId||'');
       try{
-        const d=await fetchJson('./data/lodestone/'+pid+'.json');
+        const d=await fetchPublicData('./data/lodestone/'+pid+'.json');
         if(generation!==refreshGeneration)return;
         if(d.profilId!==pid||String(d.lodestoneId||'')!==lid)throw new Error('En attente de synchronisation du nouvel identifiant');
-        remote[pid]=d;
+        const previous=remote[pid];
+        // Un ancien fichier Pages ne doit pas annuler une collecte plus récente.
+        if(String(previous?.lodestoneId||'')!==lid||!(Date.parse(previous?.lastChecked)>Date.parse(d.lastChecked)))remote[pid]=d;
       }catch(err){
         if(generation!==refreshGeneration)return;
         const old=remote[pid];
@@ -483,33 +513,99 @@ async function refreshRemote(){
   }catch(err){setNotice('Impossible de récupérer les données : '+err.message,true);}
   finally{if(generation===refreshGeneration){$('refreshRemote').disabled=false;renderAll();}}
 }
+function renderSync(){
+  const approved=Boolean(currentUser&&profileIds.includes(ownerProfile)),configured=profileIds.some(p=>remote[p]?.lodestoneId||configs[p]?.lodestoneId);
+  $('syncLodestone').disabled=!configured||!approved||!syncEndpoint||syncBusy||Boolean(syncPollUntil);
+  $('syncLodestone').textContent=syncBusy||syncPollUntil?'Synchronisation en cours…':'Synchroniser le Lodestone';
+  $('syncProgress').textContent=syncMessage||(!syncEndpoint?'Synchronisation manuelle en attente de configuration.':!approved?'Connecte-toi avec un compte autorisé pour lancer la collecte.':'Collecte de tous les personnages configurés.');
+}
+async function loadSyncEndpoint(){
+  try{
+    const cfg=await fetchJson('./config/lodestone-sync.json'),u=new URL(cfg.endpoint);
+    if(u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password&&u.pathname==='/sync'&&!u.search&&!u.hash)syncEndpoint=u.href;
+  }catch{}
+  renderSync();
+}
+async function requestLodestoneSync(){
+  if(!currentUser||!profileIds.includes(ownerProfile)||!syncEndpoint||syncBusy||syncPollUntil||!profileIds.some(p=>remote[p]?.lodestoneId||configs[p]?.lodestoneId))return;
+  const uid=currentUser.uid,user=currentUser,generation=authGeneration;
+  syncBusy=true;syncMessage='Envoi de la demande sécurisée…';renderSync();
+  try{
+    const token=await user.getIdToken();
+    if(generation!==authGeneration||currentUser?.uid!==uid||!profileIds.includes(ownerProfile))throw Error('Connexion modifiée.');
+    const configured=profileIds.filter(p=>remote[p]?.lodestoneId||configs[p]?.lodestoneId);
+    syncBaseline=Object.fromEntries(configured.map(p=>[p,Date.parse(remote[p]?.lastChecked)||0]));
+    const response=await fetch(syncEndpoint,{method:'POST',headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    const result=await response.json();
+    if(generation!==authGeneration)return;
+    if(!response.ok||result.accepted!==true)throw Error(result.message||'La demande a été refusée.');
+    // GitHub a seulement accepté le lancement ; attendre les nouveaux fichiers publics.
+    syncPollUntil=Date.now()+10*60*1000;
+    syncMessage='Demande acceptée. Recherche des nouvelles données (jusqu’à 10 min)…';
+  }catch(err){if(generation===authGeneration)syncMessage='Synchronisation non confirmée : '+(err.message||'réessaie plus tard.');}
+  finally{syncBusy=false;renderSync();}
+}
+async function pollLodestone(){
+  if(!syncPollUntil||syncPolling)return;
+  if(Date.now()>=syncPollUntil){syncPollUntil=0;syncMessage='Aucune nouvelle collecte confirmée dans le délai. Vérifie GitHub Actions ou actualise plus tard.';renderSync();return;}
+  syncPolling=true;const generation=authGeneration;
+  try{
+    await refreshRemote();if(generation!==authGeneration)return;
+    const ids=Object.keys(syncBaseline);
+    if(ids.length&&ids.every(p=>Date.parse(remote[p]?.lastChecked)>syncBaseline[p])){
+      const failed=ids.filter(p=>remote[p]?.syncStatus!=='ok');
+      syncPollUntil=0;syncMessage=failed.length?'Collecte vérifiée, mais '+failed.length+' personnage(s) en erreur ou cache. Consulte le statut de chaque profil.':'Nouvelles données Lodestone reçues pour '+ids.length+' personnage(s).';
+    }
+  }finally{syncPolling=false;renderSync();}
+}
 async function savePatch(patch){
   if(!hasAccess())return false;
   const pid=profile,uid=currentUser.uid,ref=fb.db.doc(fb.store,'players',pid);
   // update only changed top-level fields; never send remote data.
-  writeCount++;status('Enregistrement en cours…');
+  writeCount++;$('shareToggle').disabled=true;status('Enregistrement en cours…');
   try{
-    await fb.db.setDoc(ref,patch,{mergeFields:Object.keys(patch)});
+    const flagChange=Object.hasOwn(patch,'sharingEnabled');
+    const sharing=flagChange?patch.sharingEnabled:manual.sharingEnabled;
+    const projected=projectShared(patch);
+    if(flagChange||sharing&&Object.keys(projected).length){
+      const batch=fb.db.writeBatch(fb.store),sharedRef=fb.db.doc(fb.store,'sharedPlayers',pid);
+      if(flagChange&&sharing){
+        // Première publication : normalise les anciens documents incomplets.
+        const full=projectShared(sanitize({...manual,...patch}));
+        const privatePatch={...patch,...full};
+        batch.set(ref,privatePatch,{mergeFields:Object.keys(privatePatch)});
+        batch.set(sharedRef,full);
+      }else{
+        batch.set(ref,patch,{mergeFields:Object.keys(patch)});
+        if(flagChange&&!sharing)batch.delete(sharedRef);
+        else batch.set(sharedRef,projected,{mergeFields:Object.keys(projected)});
+      }
+      await batch.commit();
+    }else await fb.db.setDoc(ref,patch,{mergeFields:Object.keys(patch)});
     if(profile===pid&&currentUser?.uid===uid)status('Sauvegarde cloud confirmée.');
     return true;
   }catch(err){
     if(profile===pid&&currentUser?.uid===uid){setNotice('Enregistrement refusé ou indisponible : '+(err.code||err.message),true);status('Modifications non confirmées.');}
     return false;
-  }finally{writeCount--;}
+  }finally{writeCount--;renderAdmin();}
 }
 function watchManual(){
   if(stopSnapshot){stopSnapshot();stopSnapshot=null;}manual=null;ready=false;
-  if(!fb||!currentUser||ownerProfile!==profile){renderAll();return;}
-  const pid=profile,uid=currentUser.uid;
-  stopSnapshot=fb.db.onSnapshot(fb.db.doc(fb.store,'players',pid),{includeMetadataChanges:true},snapshot=>{
-    if(profile!==pid||currentUser?.uid!==uid||ownerProfile!==pid)return;
-    if(snapshot.metadata.fromCache&&!snapshot.exists()){ready=false;manual=null;renderAll();return;}
-    manual=sanitize(snapshot.exists()?snapshot.data():{});ready=true;renderAll();
-    status(snapshot.metadata.hasPendingWrites?'Modifications en attente de confirmation…':snapshot.metadata.fromCache?'Données cloud en cache · hors ligne':'Sauvegarde cloud active · données privées');
-  },err=>{if(profile===pid&&currentUser?.uid===uid){manual=null;ready=false;setNotice('Accès Firestore indisponible : '+(err.code||err.message),true);renderAll();}});
+  if(!fb||!currentUser||!profileIds.includes(ownerProfile)){renderAll();return;}
+  const pid=profile,uid=currentUser.uid,assigned=ownerProfile,own=assigned===pid;
+  const stillCurrent=()=>profile===pid&&currentUser?.uid===uid&&ownerProfile===assigned;
+  stopSnapshot=fb.db.onSnapshot(fb.db.doc(fb.store,own?'players':'sharedPlayers',pid),{includeMetadataChanges:true},snapshot=>{
+    if(!stillCurrent())return;
+    // Ne jamais afficher une projection d'un ami provenant seulement du cache.
+    if(snapshot.metadata.fromCache&&(!own||!snapshot.exists())){ready=false;manual=null;renderAll();return;}
+    manual=snapshot.exists()?sanitize(own?snapshot.data():projectShared(snapshot.data())):own?emptyManual():null;
+    ready=true;renderAll();
+    status(own?(snapshot.metadata.hasPendingWrites?'Modifications en attente de confirmation…':snapshot.metadata.fromCache?'Données cloud en cache · hors ligne':'Sauvegarde cloud active · '+(manual.sharingEnabled?'partage activé':'données privées')):manual?'Suivi partagé · lecture seule':'Ce joueur n’a pas partagé son suivi.');
+  },err=>{if(stillCurrent()){manual=null;ready=false;setNotice('Accès Firestore indisponible : '+(err.code||err.message),true);renderAll();}});
 }
 // Seul un document members/{uid} confirmé par Firestore ouvre un profil.
 function handleAuthUser(user){
+  syncMessage='';syncPollUntil=0;syncBaseline={};
   const generation=++authGeneration;
   if(stopMembership){stopMembership();stopMembership=null;}
   currentUser=user;ownerProfile=null;membershipStatus=user?'checking':'idle';watchManual();
@@ -561,10 +657,17 @@ function importManual(raw){
   if(raw.profilId&&raw.profilId!==profile)throw Error('Sauvegarde d’un autre profil.');
   const record=raw.manual||raw;
   if(!['profile','daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','custom','goalLevel','goals','gearNotes','mounts','minions','displayName'].some(k=>Object.hasOwn(record,k)))throw Error('Données manuelles introuvables.');
-  if(confirm('Remplacer les données manuelles du profil '+profile+' ? Les données Lodestone resteront intactes.'))return savePatch(sanitize(record));
+  if(confirm('Remplacer les données manuelles du profil '+profile+' ? Les données Lodestone resteront intactes.')){const restored=sanitize(record);delete restored.sharingEnabled;return savePatch(restored);}
 }
 for(const b of document.querySelectorAll('nav button[data-page]'))b.onclick=()=>{guideReturnPage=null;show(b.dataset.page);scrollTo(0,0);};
 $('refreshRemote').onclick=refreshRemote;
+$('shareToggle').onclick=async()=>{
+  if(!hasAccess()||writeCount)return;
+  const enable=!manual.sharingEnabled;
+  if(!confirm(enable?'Partager tes gils, poétiques, tâches (avec leurs noms et détails), minuteurs, objectifs, montures, compagnons et niveaux manuels avec les autres comptes autorisés ? Tes notes personnelles et notes d’équipement restent privées.':'Arrêter le partage ? Les autres joueurs ne pourront plus consulter ton suivi manuel.'))return;
+  if(await savePatch({sharingEnabled:enable}))setNotice(enable?'Partage activé. Tes amis peuvent consulter ton suivi sans le modifier.':'Partage arrêté.');
+};
+$('syncLodestone').onclick=requestLodestoneSync;
 for(const k of ['gil','poetics'])$(k).onchange=()=>{const value=int($(k).value,0,k==='poetics'?2000:999999999999,null);if(value===null){setNotice('Montant invalide.',true);renderRoutines();}else savePatch({[k]:value});};
 for(const k of Object.keys(limits))$(k+'Form').onsubmit=e=>{
   e.preventDefault();if(!hasAccess())return;const input=e.target.querySelector('input'),name=input.value.trim().slice(0,100);
@@ -616,7 +719,7 @@ $('routineForm').onsubmit=async e=>{
 };
 $('goalForm').onsubmit=e=>{e.preventDefault();if(!hasAccess())return;const job=$('goalJob').value,target=int($('goalTarget').value,1,100,null);
   if(job&&target)savePatch({goals:[...manual.goals.filter(x=>x.job!==job),{job,target}].slice(0,40)});};
-$('export').onclick=()=>{if(hasAccess())download({version:6.3,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
+$('export').onclick=()=>{if(hasAccess())download({version:6.4,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
 $('import').onchange=async e=>{const pid=profile;try{let file=e.target.files[0];if(!file)return;let raw=JSON.parse(await file.text());if(profile!==pid||!hasAccess())throw Error('Le profil a changé.');await importManual(raw);}catch(err){setNotice(err.message||'Sauvegarde invalide.',true);}finally{e.target.value='';}};
 $('legacyExport').onclick=()=>{const raw=legacyData();if(raw)download(raw,'ff14-ancienne-sauvegarde.json');};
 $('legacyImport').onclick=()=>{if(hasAccess()&&profile==='profil1'){try{importManual(legacyData());}catch(err){setNotice(err.message,true);}}};
@@ -626,7 +729,7 @@ for(const [button,id] of [['mountGuide','chocobo-mount'],['minionGuide','minions
 $('guideSearch').oninput=()=>renderGuides();$('guideCategory').onchange=()=>renderGuides();$('guideLevel').onchange=()=>renderGuides();
 $('guideClear').onclick=()=>{$('guideSearch').value='';$('guideCategory').value='all';$('guideLevel').value='all';renderGuides();};
 $('guideBack').onclick=()=>{const screen=guideReturnPage||'missions';guideReturnPage=null;show(screen);scrollTo(0,0);};
-renderAll();tick();setInterval(tick,1000);
+renderAll();tick();setInterval(tick,1000);setInterval(pollLodestone,30000);
 let lastPeriods=groups.map(g=>period(g.id)).join(',');
 setInterval(()=>{const periods=groups.map(g=>period(g.id)).join(',');if(periods!==lastPeriods){lastPeriods=periods;renderRoutines();}},15000);
-refreshRemote();initFirebase();
+refreshRemote();initFirebase();loadSyncEndpoint();

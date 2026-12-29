@@ -49,7 +49,7 @@ const run=s=>vm.runInContext(s,context);
   const legacy=JSON.parse(run('JSON.stringify(sanitize(legacyData()))'));
   assert.equal(legacy.gil,41);assert.equal(legacy.manualLevels['Mage blanc'],50);assert(legacy.gearNotes['Mage blanc'].includes('Bâton'));
   // Fake auth only: the UI is gated by ownerProfile. Real Firestore rules must be tested after configuration.
-  run('fb={db:{doc:()=>({}),setDoc:async(ref,payload)=>{globalThis.lastWrite=payload;}}};currentUser={uid:"test"};ownerProfile="profil1";manual=emptyManual();ready=true;renderAll()');
+  run('fb={db:{doc:()=>({}),onSnapshot:()=>()=>{},setDoc:async(ref,payload)=>{globalThis.lastWrite=payload;}}};currentUser={uid:"test"};ownerProfile="profil1";manual=emptyManual();ready=true;renderAll()');
   assert(!nodes.gil.disabled);assert.equal(run('hasAccess()'),true);
   // Version 6.3 : catalogue public, correspondances implicites et explicites.
   assert.equal(run('guideCatalog.length'),28);
@@ -178,8 +178,60 @@ const run=s=>vm.runInContext(s,context);
   assert.equal(run('manual.gil'),42);
   run('switchProfile("profil1")');
   assert(nodes.gil.disabled,'other owner profile cannot be edited');
+  // No cached data from a friend; confirmed shared projection is read-only.
+  run('callbacks["sharedPlayers/profil1"]({metadata:{fromCache:true},exists:()=>true,data:()=>({gil:555})})');
+  assert.equal(run('canView()'),false);
+  run('callbacks["sharedPlayers/profil1"]({metadata:{fromCache:false},exists:()=>true,data:()=>({gil:555,poetics:222,mounts:[{name:"Chocobo",done:true}],minions:[{name:"Mascotte",done:false}],dailyTimers:{"4":Date.now()+60000},note:"PRIVATE",gearNotes:{"Mage blanc":"SECRET"}})})');
+  assert.equal(run('canView()'),true);
+  assert.equal(run('hasAccess()'),false);
+  assert.equal(nodes.gil.value,555);
+  assert.equal(nodes.poetics.value,222);
+  assert(nodes.gil.disabled);
+  assert(nodes.mountsList.textContent.includes('Chocobo'));
+  assert(nodes.minionsList.textContent.includes('Mascotte'));
+  assert(nodes.mountsList.children[0].children[0].disabled);
+  assert.equal(nodes.mountsList.children[0].children.length,2);
+  assert.equal(nodes.sharingPanel.hidden,true);
+  assert.equal(run('manual.note'),'');
+  assert.equal(run('Object.keys(manual.gearNotes).length'),0);
+  assert(run('timerViews.length')>0);
+  assert.equal(await run('savePatch({gil:1})'),false);
+  run('callbacks["sharedPlayers/profil1"]({metadata:{fromCache:false},exists:()=>false})');
+  assert(!run('canView()'));
+  assert.equal(nodes.gil.value,'');
   run('switchProfile("profil2")');
   run('callbacks["players/profil2"]({metadata:{fromCache:false,hasPendingWrites:false},exists:()=>true,data:()=>({gil:42})})');
+  // Batch shares only approved fields and preserves private note/backup.
+  run(`globalThis.writes=[];fb.db.writeBatch=()=>({
+    set:(ref,patch,options)=>writes.push({ref,patch,options}),
+    delete:ref=>writes.push({ref,deleted:true}),
+    commit:async()=>{const p=writes.find(x=>x.ref==="players/profil2");manual=sanitize({...manual,...p.patch});renderAll();}
+  });manual=sanitize({gil:42,note:"Private",gearNotes:{"Mage blanc":"Private gear"}});ready=true;renderAll()`);
+  assert.equal(run('manual.sharingEnabled'),false);
+  await run('savePatch({sharingEnabled:true})');
+  assert.equal(run('writes.length'),2);
+  assert.equal(run('writes[1].ref'),'sharedPlayers/profil2');
+  assert.equal(run('writes[1].patch.gil'),42);
+  assert.equal(run('Object.hasOwn(writes[1].patch,"note")'),false);
+  assert.equal(run('Object.hasOwn(writes[1].patch,"gearNotes")'),false);
+  assert.equal(run('manual.note'),'Private');
+  run('writes=[]');
+  await run('savePatch({gil:101})');
+  assert.equal(run('writes[1].patch.gil'),101);
+  assert.equal(run('Object.keys(writes[1].patch).join()'),'gil');
+  run('writes=[]');
+  await run('savePatch({sharingEnabled:false})');
+  assert.equal(run('writes[1].deleted'),true);
+  assert.equal(run('manual.sharingEnabled'),false);
+  // Accepted dispatch is not yet proof of newly collected data.
+  run(`syncEndpoint="https://example.workers.dev/sync";currentUser.getIdToken=async()=>"short-lived-token";globalThis.syncRequest=null;
+    fetch=async(url,options)=>{syncRequest={url,options};return {ok:true,json:async()=>({accepted:true})};};renderSync()`);
+  assert.equal(nodes.syncLodestone.disabled,false);
+  await run('requestLodestoneSync()');
+  assert.equal(run('syncRequest.options.headers.Authorization'),'Bearer short-lived-token');
+  assert(run('syncPollUntil>Date.now()'));
+  assert(nodes.syncLodestone.disabled);
+  assert(nodes.syncProgress.textContent.includes('Demande acceptée'));
   run('callbacks["members/google-user"]({metadata:{fromCache:false},exists:()=>false})');
   assert.equal(run('hasAccess()'),false,'revoked membership blocks access');
   assert.equal(run('manual'),null,'revoked membership clears private data');
