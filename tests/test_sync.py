@@ -139,4 +139,81 @@ class CollectionParserTests(unittest.TestCase):
         self.assertEqual(result["total"],2)
         self.assertEqual(len(result["items"]),2)
 
+class Upgrade66Tests(unittest.TestCase):
+    def setUp(self):
+        from bs4 import BeautifulSoup
+        self.soup=lambda s:BeautifulSoup(s,"html.parser")
+    def test_collection_icon_allowed_only_official(self):
+        root=self.soup('<div class="character__content selected"><p class="minion__sort__total"><span>2</span></p>'+
+          '<li class="mount__list_icon" data-tooltip_href="/lodestone/character/123/mount/tooltip/'+'a'*40+'"><img src="https://img2.finalfantasyxiv.com/a.png"></li>'+
+          '<li class="mount__list_icon" data-tooltip_href="/lodestone/character/123/mount/tooltip/'+'b'*40+'"><img src="https://evil.example/a.png"></li></div>')
+        state,total,items=sync.parse_collection(root,"mounts","123")
+        self.assertEqual((state,total),("ok",2))
+        self.assertEqual(items[0]["icon"],"https://img2.finalfantasyxiv.com/a.png")
+        self.assertNotIn("icon",items[1])
+        self.assertEqual(sync.official_icon(""),"")
+    def test_catalogue_sanitization(self):
+        item={"id":3,"name":"Chocobo","image":"https://ffxivcollect.com/images/mounts/large/3.png","icon":"https://evil.test/x.png","patch":"2.0","sources":[{"type":"Quête","text":"Ma monture"}]}
+        result=sync.parse_catalog({"results":[item,{"id":"4","name":"Bad"}]})
+        self.assertEqual(len(result),1)
+        self.assertEqual(result[0]["sources"][0]["text"],"Ma monture")
+        self.assertEqual(result[0]["icon"],"")
+        self.assertTrue(result[0]["image"].startswith("https://ffxivcollect.com"))
+        with self.assertRaises(ValueError):sync.parse_catalog({"results":[]})
+    def page(self, ids, pagination="",lid="123"):
+        return self.soup('<div class="character__content selected">'+''.join(f'<a href="/lodestone/character/{lid}/achievement/detail/{i}/">Haut fait {i}</a>' for i in ids)+'</div>'+pagination)
+    def test_achievement_pagination_and_privacy(self):
+        pages=[self.page([1,2],'<a href="?page=2">Suivant</a> Page 1 sur 2'),self.page([3],'<a href="?page=1">Précédent</a> Page 2 sur 2')]
+        with patch.object(sync,"collection_page",side_effect=pages) as fetch,patch.object(sync.time,"sleep"):
+            result=sync.collect_achievements(None,"123")
+        self.assertEqual(result["status"],"ok")
+        self.assertEqual(result["total"],3)
+        self.assertTrue(fetch.call_args_list[1].args[1].endswith("?page=2"))
+        with patch.object(sync,"collection_page",return_value=pages[0]):
+            partial=sync.collect_achievements(None,"123",page_limit=1)
+        self.assertEqual(partial["status"],"incomplete")
+        self.assertIsNone(partial["total"])
+        with patch.object(sync,"collection_page",return_value=self.soup('<div class="character__content selected">Hauts faits privés.</div>')):
+            private=sync.collect_achievements(None,"123")
+        self.assertEqual(private["status"],"private")
+        self.assertEqual(private["items"],[])
+        self.assertEqual(sync.parse_achievements(self.page([1],lid="456"),"123")[0],"unavailable")
+    def test_catalogue_failure_preserves_cache(self):
+        with tempfile.TemporaryDirectory() as path:
+            root=Path(path)
+            old={"mounts":{"status":"ok","updated":"2020-01-01T00:00:00+00:00","items":[{"id":3,"name":"Exemple"}]}}
+            sync.write(root/"catalog.json",old)
+            class Unavailable:
+                def get(self,*args,**kwargs):raise RuntimeError("offline")
+            with patch.object(sync,"DIR",root):sync.refresh_catalog(Unavailable())
+            result=sync.read(root/"catalog.json")
+            self.assertEqual(result["mounts"]["status"],"cache")
+            self.assertEqual(result["mounts"]["items"],old["mounts"]["items"])
+            self.assertEqual(result["minions"]["status"],"unavailable")
+    def test_observation_daily_dedup_and_private_removal(self):
+        old={"progressHistory":[{"date":"2026-12-28","jobs":{"Mage blanc":49},"mounts":2,"minions":3},{"date":"2026-12-29","jobs":{"Mage blanc":49},"mounts":2}]}
+        result={**sync.empty("profil1","123"),"syncStatus":"ok","jobs":{"Mage blanc":50},"collections":{"mounts":{"status":"ok","total":3},"minions":{"status":"unavailable","total":None}}}
+        result["privacy"]["jobs"]="public"
+        with patch.object(sync,"now",return_value="2026-12-29T20:00:00+00:00"):
+            samples=sync.progress_history(result,old)
+        self.assertEqual(len(samples),2)
+        self.assertEqual(samples[1]["jobs"]["Mage blanc"],50)
+        self.assertEqual(samples[1]["mounts"],3)
+        self.assertEqual(samples[0]["minions"],3)
+        result["privacy"]["jobs"]="private"
+        result["collections"]["mounts"]={"status":"private","total":None}
+        with patch.object(sync,"now",return_value="2026-12-29T20:00:00+00:00"):
+            samples=sync.progress_history(result,old)
+        self.assertTrue(all("mounts" not in x and "jobs" not in x for x in samples))
+    def test_new_optional_features_do_not_break_profile_sync(self):
+        with tempfile.TemporaryDirectory() as path:
+            root=Path(path)
+            raw={**sync.empty("profil1","123"),"syncStatus":"ok","name":"Test","jobs":{"Mage blanc":50}}
+            with patch.object(sync,"ROOT",root),patch.object(sync,"DIR",root/"data"),patch.object(sync,"collect",return_value=raw),patch.object(sync,"collect_collections",return_value={"mounts":{"status":"ok","total":3}}),patch.object(sync,"collect_achievements",side_effect=RuntimeError("timeout")):
+                d=sync.sync_profile("profil1","123",object())
+            self.assertEqual(d["syncStatus"],"ok")
+            self.assertEqual(d["jobs"]["Mage blanc"],50)
+            self.assertEqual(d["collections"]["mounts"]["total"],3)
+            self.assertEqual(d["achievements"]["status"],"unavailable")
+
 if __name__ == "__main__": unittest.main()

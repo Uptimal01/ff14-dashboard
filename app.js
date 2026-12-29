@@ -25,6 +25,7 @@ const guideCatalog=Array.isArray(globalThis.FF14_GUIDES)?globalThis.FF14_GUIDES:
 const guideById=new Map(guideCatalog.map(g=>[g.id,g]));
 const defaultGuideIds={daily:['roulette-leveling','roulette-high','roulette-msq','gc-supply','retainers','allied-overview','leves','story'],weekly:['challenge-log','mega-cactpot','khloe']};
 let selectedGuideId=null,guideReturnPage=null;
+let collectionCatalog={},catalogPages={mounts:0,minions:0};
 const jobs={"Combat":["Paladin","Guerrier","Chevalier noir","Pistosabreur","Mage blanc","Érudit","Astromancien","Sage","Moine","Chevalier dragon","Ninja","Samouraï","Faucheur","Vipère","Barde","Machiniste","Danseur","Mage noir","Invocateur","Mage rouge","Pictomancien","Mage bleu"],
 "Artisanat":["Menuisier","Forgeron","Armurier","Orfèvre","Tanneur","Couturier","Alchimiste","Cuisinier"],"Récolte":["Mineur","Botaniste","Pêcheur"]};
 const allJobs=Object.values(jobs).flat();
@@ -203,13 +204,16 @@ function labelFor(pid){const d=remote[pid]||{};return pid===profile&&hasAccess()
 function setNotice(message,err=false){$('notice').hidden=!message;$('notice').textContent=message;$('notice').classList.toggle('error',err);}
 function status(message){$('status').textContent=message;}
 function show(screen){
-  if(!['home','missions','jobs','mounts','minions','gear','guides','admin','settings'].includes(screen))screen='home';
+  if(!['home','missions','jobs','mounts','minions','gear','guides','progress','achievements','admin','settings'].includes(screen))screen='home';
   if(hasAccess()&&manual.hiddenSections.includes(screen))screen='home';
   page=screen;
   for(const panel of document.querySelectorAll('[data-screen]'))panel.hidden=!panel.dataset.screen.split(' ').includes(page)||(hasAccess()&&manual.hiddenSections.includes('missions')&&['app','custom'].includes(panel.id));
   document.querySelectorAll('nav button[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.hidden=hasAccess()&&manual.hiddenSections.includes(b.dataset.page);});
   if(page==='admin')renderAdmin();
   if(page==='guides')renderGuides();
+  if(page==='progress')renderProgress();
+  if(page==='achievements')renderAchievements();
+  if(Object.hasOwn(collectionKinds,page))renderCatalog(page);
 }
 function switchProfile(pid){
   if(!profileIds.includes(pid)||pid===profile)return;
@@ -364,7 +368,7 @@ function officialCollection(pid,kind){
   const items=[],seen=new Set();
   if(available&&total!==null)for(const v of cap(raw.items,10000)){
     if(typeof v?.id!=='string'||!/^[0-9a-f]{40}$/.test(v.id)||seen.has(v.id))continue;
-    seen.add(v.id);items.push({id:v.id,name:str(v.name,160).trim()});
+    seen.add(v.id);items.push({id:v.id,name:str(v.name,160).trim(),icon:collectionImage(v.icon)});
   }
   const complete=total!==null&&['ok','names_pending'].includes(status)&&items.length===total;
   return {status,total,items,complete,updated:raw.updated};
@@ -375,7 +379,7 @@ function compareCollections(a,b){
   const rows=[];
   for(const id of new Set([...left.keys(),...right.keys()])){
     const l=left.get(id),r=right.get(id);
-    rows.push({id,name:l?.name||r?.name||'',side:l&&r?'common':l?'left':'right'});
+    rows.push({id,name:l?.name||r?.name||'',icon:l?.icon||r?.icon||'',side:l&&r?'common':l?'left':'right'});
   }
   return {rows,common:rows.filter(x=>x.side==='common').length,left:rows.filter(x=>x.side==='left').length,right:rows.filter(x=>x.side==='right').length};
 }
@@ -402,6 +406,54 @@ function renderCollectionOverview(){
       counts.append(b);
     }
     card.append(counts);box.append(card);
+  }
+}
+function collectionImage(value){
+  try{const u=new URL(value),h=u.hostname;
+    return u.protocol==='https:'&&!u.username&&!u.password&&(h==='ffxivcollect.com'&&u.pathname.startsWith('/images/')||h==='finalfantasyxiv.com'||h.endsWith('.finalfantasyxiv.com')||h==='ffxiv.com'||h.endsWith('.ffxiv.com'))?u.href:'';
+  }catch{return '';}
+}
+function collectionArt(url,kind){
+  const box=el('div','','collection-art'),fallback=el('span',kind==='mounts'?'♞':kind==='minions'?'♡':'✦','collection-art-placeholder'),source=collectionImage(url);
+  box.append(fallback);
+  if(source){const img=el('img');img.src=source;img.alt='';img.loading='lazy';img.decoding='async';img.onerror=()=>{img.hidden=true;fallback.hidden=false;};img.onload=()=>{fallback.hidden=true;};box.append(img);}
+  return box;
+}
+function catalogueItems(kind){
+  const raw=asObject(collectionCatalog[kind]);return cap(raw.items,5000).filter(x=>Number.isSafeInteger(x?.id)&&x.id>0&&typeof x.name==='string'&&x.name.length<=160);
+}
+const catalogName=name=>normalize(name).replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+function catalogMatch(kind,name){
+  if(!name)return null;const query=catalogName(name),matches=catalogueItems(kind).filter(x=>catalogName(x.name)===query);
+  return matches.length===1?matches[0]:null;
+}
+function safeLink(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function acquisitionGuide(kind,name,match){
+  const box=el('details','','acquisition-guide');box.append(el('summary','Comment obtenir'));
+  const sources=cap(match?.sources,20).filter(x=>typeof x?.text==='string'&&x.text.trim());
+  if(sources.length){const ul=el('ul');for(const v of sources)ul.append(el('li',(str(v.type,100)?v.type+' : ':'')+str(v.text,350)));box.append(ul);}
+  else box.append(el('p','Méthode non confirmée dans le catalogue. Consulte la source avant de te lancer.','note'));
+  if(match){let text=[match.patch?'Patch '+str(match.patch,16):'',match.tradeable===true?'Échangeable':match.tradeable===false?'Non échangeable':''].filter(Boolean).join(' · ');if(text)box.append(el('p',text,'note'));
+    box.append(safeLink('Fiche FFXIV Collect ↗','https://ffxivcollect.com/'+kind+'/'+match.id+'?lang=fr'));
+  }else box.append(safeLink('Rechercher sur FFXIV Collect ↗','https://ffxivcollect.com/'+kind+'?lang=fr'));
+  return box;
+}
+function renderCatalog(kind){
+  const raw=asObject(collectionCatalog[kind]),items=catalogueItems(kind),out=$('catalog'+kind+'List'),query=normalize($('catalog'+kind+'Search').value),group=officialCollection(profile,kind);
+  const status=$('catalog'+kind+'State');
+  status.textContent=items.length?'Catalogue communautaire · '+number.format(items.length)+' fiches · '+(raw.status==='cache'?'Cache conservé · ':'')+'Récolté : '+formatDate(raw.updated):'Catalogue en attente de la première synchronisation. Les collections officielles restent disponibles.';
+  const all=items.filter(x=>!query||normalize(x.name+' '+cap(x.sources,20).map(s=>s?.text||'').join(' ')).includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  const maxPage=Math.max(0,Math.ceil(all.length/30)-1);catalogPages[kind]=Math.min(catalogPages[kind],maxPage);
+  const offset=catalogPages[kind]*30;
+  $('catalog'+kind+'Prev').disabled=offset===0;$('catalog'+kind+'Next').disabled=catalogPages[kind]>=maxPage;
+  $('catalog'+kind+'Count').textContent=all.length?(offset+1)+'–'+Math.min(offset+30,all.length)+' sur '+all.length:'Aucun résultat';
+  out.replaceChildren();
+  if(!all.length){out.append(el('p',items.length?'Aucun résultat pour cette recherche.':'Synchronise le Lodestone pour charger le catalogue.','empty'));return;}
+  const owned=new Set(group.items.map(x=>catalogName(x.name)).filter(Boolean));
+  for(const x of all.slice(offset,offset+30)){
+    const row=el('div','','official-collection-row catalog-row'),info=el('div','','collect-item-info'),title=el('strong',x.name);info.append(title);
+    if(owned.has(catalogName(x.name))&&catalogMatch(kind,x.name)?.id===x.id)info.append(el('small','Présent dans la collection officielle','collection-tag common'));
+    info.append(acquisitionGuide(kind,x.name,x));row.append(collectionArt(x.image||x.icon,kind),info);out.append(row);
   }
 }
 function renderOfficialCollection(kind){
@@ -439,7 +491,11 @@ function renderOfficialCollection(kind){
   const list=$('official'+kind+'List');list.replaceChildren();
   if(!visible.length)list.append(el('p',rows.length?'Aucun résultat pour ces filtres.':a.total===0?'Aucun objet débloqué.':'Aucun objet officiel vérifié à afficher.','empty'));
   for(const x of visible){
-    const row=el('div','','official-collection-row');row.append(el('span',x.name||'Nom en attente'));
+    const row=el('div','','official-collection-row'),details=el('div','','collect-item-info');
+    const match=catalogMatch(kind,x.name);
+    details.append(el('strong',x.name||'Nom en attente'));
+    if(x.name)details.append(acquisitionGuide(kind,x.name,match));
+    row.append(collectionArt(x.icon||match?.icon||match?.image,kind),details);
     if(comparison){const labels={common:'Commun',left:currentLabel,right:otherLabel};row.append(el('small',labels[x.side],'collection-tag '+x.side));}
     else row.append(el('small','Débloqué','collection-tag common'));
     list.append(row);
@@ -505,6 +561,67 @@ function fillSelect(select,names,preferred){
   const previous=select.value;select.replaceChildren();for(const name of names){const option=el('option',name);option.value=name;select.append(option);}
   if(names.includes(previous))select.value=previous;else if(names.includes(preferred))select.value=preferred;
 }
+function officialAchievements(pid=profile){
+  const d=remote[pid]||{},a=asObject(d.achievements),status=Object.hasOwn(collectionLabels,a.status)?a.status:d.lodestoneId?'pending':'not_configured';
+  const items=[],seen=new Set();if(['ok','incomplete'].includes(status))for(const x of cap(a.items,3000)){
+    if(!/^\d+$/.test(x?.id||'')||seen.has(x.id)||!str(x.name,240))continue;seen.add(x.id);items.push({id:x.id,name:str(x.name,240),icon:collectionImage(x.icon)});
+  }
+  return {status,items,total:status==='ok'&&a.total===items.length?a.total:null,updated:a.updated,pages:a.pages};
+}
+function renderAchievements(){
+  const a=officialAchievements(),q=normalize($('achievementSearch').value),box=$('achievementList'),link=$('achievementLink'),lid=data().lodestoneId||'';
+  $('achievementStatus').textContent=a.status==='private'?'Hauts faits privés sur le Lodestone.':a.status==='incomplete'?'Collecte partielle : '+a.items.length+' hauts faits vérifiés (total inconnu).':a.status==='ok'?a.total+' hauts faits relevés.':collectionLabels[a.status]+'. Les données manquantes ne valent pas zéro.';
+  if(a.updated)$('achievementStatus').textContent+=' · '+formatDate(a.updated);
+  link.hidden=!/^\d+$/.test(lid);if(!link.hidden)link.href='https://fr.finalfantasyxiv.com/lodestone/character/'+lid+'/achievement/';
+  box.replaceChildren();const filtered=a.items.filter(x=>!q||normalize(x.name).includes(q));
+  $('achievementCount').textContent=filtered.length+' résultat(s) vérifié(s)';
+  for(const x of filtered){let row=el('div','','achievement-row'),aLink=safeLink(x.name,'https://fr.finalfantasyxiv.com/lodestone/character/'+lid+'/achievement/detail/'+x.id+'/');row.append(collectionArt(x.icon,'achievements'),aLink);box.append(row);}
+  if(!filtered.length)box.append(el('p',a.items.length?'Aucun haut fait ne correspond à cette recherche.':'Aucun haut fait vérifié à afficher.','empty'));
+}
+function progressSamples(){
+  const d=data(),series=cap(d.progressHistory,180),valid=new Map();
+  for(const k of series)if(/^\d{4}-\d{2}-\d{2}$/.test(k?.date||''))valid.set(k.date,k);
+  return [...valid.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function renderProgress(){
+  const d=data(),stats=$('progressStats'),series=$('historyMetric'),a=officialAchievements(),metrics=[
+    ['Niveau le plus élevé',Math.max(0,...Object.values(asObject(d.jobs)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100))||null],
+    ['Classes relevées',Object.values(asObject(d.jobs)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100).length||null],
+    ['Montures',officialCollection(profile,'mounts').total],['Mascottes',officialCollection(profile,'minions').total],
+    ['Hauts faits',a.total],['iLvl officiel actif',Number.isInteger(d.averageIlvl)?d.averageIlvl:null]
+  ];
+  stats.replaceChildren();for(const [label,value] of metrics){const t=el('div','','progress-stat');t.append(el('small',label),el('strong',value===null?'—':number.format(value)));stats.append(t);}
+  const grouped=$('progressGroups');grouped.replaceChildren();
+  for(const [label,names] of Object.entries(jobs)){const levels=names.map(n=>officialJob(n,d)).filter(v=>Number.isInteger(v)&&v>=1&&v<=100),card=el('article','','progress-group');
+    card.append(el('h3',label),el('p',levels.length?levels.length+' / '+names.length+' métiers relevés · meilleur niveau '+Math.max(...levels):'Niveaux non disponibles.'));
+    if(levels.length){const count=levels.filter(v=>v>=100).length,bar=el('progress');bar.max=names.length;bar.value=count;card.append(bar,el('small',count+' métier(s) relevé(s) au niveau 100'));}
+    grouped.append(card);
+  }
+  const samples=progressSamples(),keys=new Set(samples.flatMap(s=>Object.keys(asObject(s.jobs))));
+  const common=[['mounts','Montures'],['minions','Mascottes'],['achievements','Hauts faits'],['ilvl','iLvl officiel (classe active)']];
+  const options=[...Array.from(keys).sort((a,b)=>a.localeCompare(b,'fr')).map(j=>['job:'+j,j]),...common];
+  const before=series.dataset.pid===profile?series.value:'';
+  series.replaceChildren();for(const [value,label] of options){const option=el('option',label);option.value=value;series.append(option);}
+  series.value=options.some(x=>x[0]===before)?before:options.find(x=>x[0]==='job:'+d.activeJob)?.[0]||options[0]?.[0]||'mounts';series.dataset.pid=profile;
+  const chart=$('historyChart'),table=$('historyTable'),note=$('historyNote'),key=series.value;
+  const privateMetric=key.startsWith('job:')?d.privacy?.jobs==='private':key==='ilvl'?d.privacy?.gear==='private':key==='achievements'?a.status==='private':officialCollection(profile,key).status==='private';
+  const values=(privateMetric?[]:samples).map(x=>({date:x.date,value:key.startsWith('job:')?asObject(x.jobs)[key.slice(4)]:x[key]})).filter(x=>Number.isInteger(x.value)&&x.value>=0).slice(-15);
+  chart.replaceChildren();table.replaceChildren();
+  if(!values.length){note.textContent='Aucune observation pour cette mesure. L’historique se remplit à partir de la version 6.6.';chart.append(el('p','Synchronise pour enregistrer le premier point.','empty'));return;}
+  const max=key.startsWith('job:')?100:Math.max(1,...values.map(x=>x.value));const delta=values[values.length-1].value-values[0].value;
+  note.textContent=values.length+' observation(s) récente(s) · '+(values.length>1?'Variation '+(delta>0?'+':'')+delta:'Première observation')+' · les dates sans collecte sont omises.';
+  for(const v of values){const bar=el('div','','history-column'),val=el('strong',String(v.value)),track=el('div','','history-track'),fill=el('div','','history-fill');fill.style.setProperty('--bar-height',Math.max(0,Math.min(100,100*v.value/max))+'%');track.append(fill);
+    bar.append(val,track,el('small',v.date.slice(5)));chart.append(bar);
+    table.append(el('li',v.date+' : '+number.format(v.value)));
+  }
+}
+function gearDifferences(current,prior){
+  const key=x=>String(x?.slot??x?.slotName??x?.category??'');
+  const old=new Map(cap(prior,50).map(x=>[key(x),x])),changes=[];
+  for(const x of cap(current,50)){const slot=key(x),prev=old.get(slot);old.delete(slot);if(!prev||prev.name!==x.name||prev.ilvl!==x.ilvl||Boolean(prev.hq)!==Boolean(x.hq))changes.push((x.slotName||x.category||'Pièce')+' : '+(prev?prev.name+' → ':'')+x.name);}
+  for(const x of old.values())changes.push((x.slotName||x.category||'Pièce')+' : '+x.name+' retiré');
+  return changes;
+}
 function renderGear(){
   const d=data(),select=$('gearJob'), names=namesForJobs();
   if(profile!==select.dataset.pid){select.dataset.pid=profile;select.replaceChildren();}
@@ -523,7 +640,14 @@ function renderGear(){
       info.append(name,el('span',[item.slotName||item.category,Number.isFinite(item.ilvl)?'iLvl '+item.ilvl:null].filter(Boolean).join(' · '),'item-meta'));row.append(info);box.append(row);
     }
     const history=el('details');history.append(el('summary','Historique de l’équipement'));
-    for(const h of cap(gear.history,20))history.append(el('p',formatDate(h.updated)+' — '+cap(h.items,50).map(x=>x.name).join(', ')));
+    const snapshots=cap(gear.history,20);
+    for(const [index,h] of snapshots.entries()){
+      const record=el('details','','gear-history-record'),pieces=cap(h.items,50),values=pieces.map(x=>x.ilvl).filter(Number.isFinite);
+      record.append(el('summary',formatDate(h.updated)+(values.length?' · moyenne relevée '+Math.round(values.reduce((a,b)=>a+b,0)/values.length):'')));
+      const prior=snapshots[index+1],changes=prior?gearDifferences(pieces,prior.items):[];
+      if(changes.length){const ul=el('ul');for(const c of changes)ul.append(el('li',c));record.append(el('strong','Changements par rapport au relevé précédent'),ul);}
+      record.append(el('p',pieces.map(x=>x.name).join(', ')));history.append(record);
+    }
     box.append(history);
   }
   const n=$('gearNote');if(!hasAccess()||document.activeElement!==n)n.value=hasAccess()?manual.gearNotes[job]||'':'';n.disabled=!hasAccess();$('gearForm').querySelector('button').disabled=!hasAccess();
@@ -606,7 +730,15 @@ async function refreshRemote(){
       }
     }));
   }catch(err){setNotice('Impossible de récupérer les données : '+err.message,true);}
-  finally{if(generation===refreshGeneration){$('refreshRemote').disabled=false;renderAll();}}
+  finally{if(generation===refreshGeneration){$('refreshRemote').disabled=false;renderAll();loadCollectionCatalog(generation);}}
+}
+async function loadCollectionCatalog(generation){
+  // Never delay core profile rendering or touch authentication/manual state.
+  try{const catalog=await fetchPublicData('./data/lodestone/catalog.json');
+    if(generation!==refreshGeneration)return;
+    collectionCatalog=asObject(catalog);renderOfficialCollections();
+    if(Object.hasOwn(collectionKinds,page))renderCatalog(page);
+  }catch{}
 }
 function renderSync(){
   const approved=Boolean(currentUser&&profileIds.includes(ownerProfile)),configured=profileIds.some(p=>remote[p]?.lodestoneId||configs[p]?.lodestoneId);
@@ -814,7 +946,7 @@ $('routineForm').onsubmit=async e=>{
 };
 $('goalForm').onsubmit=e=>{e.preventDefault();if(!hasAccess())return;const job=$('goalJob').value,target=int($('goalTarget').value,1,100,null);
   if(job&&target)savePatch({goals:[...manual.goals.filter(x=>x.job!==job),{job,target}].slice(0,40)});};
-$('export').onclick=()=>{if(hasAccess())download({version:6.5,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
+$('export').onclick=()=>{if(hasAccess())download({version:6.6,profilId:profile,manual},'ff14-'+profile+'-sauvegarde.json');};
 $('import').onchange=async e=>{const pid=profile;try{let file=e.target.files[0];if(!file)return;let raw=JSON.parse(await file.text());if(profile!==pid||!hasAccess())throw Error('Le profil a changé.');await importManual(raw);}catch(err){setNotice(err.message||'Sauvegarde invalide.',true);}finally{e.target.value='';}};
 $('legacyExport').onclick=()=>{const raw=legacyData();if(raw)download(raw,'ff14-ancienne-sauvegarde.json');};
 $('legacyImport').onclick=()=>{if(hasAccess()&&profile==='profil1'){try{importManual(legacyData());}catch(err){setNotice(err.message,true);}}};
@@ -830,6 +962,13 @@ for(const kind of Object.keys(collectionKinds)){
   $('search'+kind).oninput=()=>renderOfficialCollection(kind);
   $('clear'+kind).onclick=()=>{$('search'+kind).value='';$('filter'+kind).value='all';renderOfficialCollection(kind);};
 }
+for(const kind of Object.keys(collectionKinds)){
+  $('catalog'+kind+'Search').oninput=()=>{catalogPages[kind]=0;renderCatalog(kind);};
+  $('catalog'+kind+'Prev').onclick=()=>{catalogPages[kind]=Math.max(0,catalogPages[kind]-1);renderCatalog(kind);};
+  $('catalog'+kind+'Next').onclick=()=>{catalogPages[kind]++;renderCatalog(kind);};
+}
+$('historyMetric').onchange=renderProgress;
+$('achievementSearch').oninput=renderAchievements;
 renderAll();tick();setInterval(tick,1000);setInterval(pollLodestone,30000);
 let lastPeriods=groups.map(g=>period(g.id)).join(',');
 setInterval(()=>{const periods=groups.map(g=>period(g.id)).join(',');if(periods!==lastPeriods){lastPeriods=periods;renderRoutines();}},15000);
