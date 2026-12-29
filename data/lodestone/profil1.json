@@ -2,11 +2,11 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T03:53:15.615379+00:00",
-  "updated": "2026-12-29T03:53:15.615379+00:00",
+  "lastChecked": "2026-12-29T04:17:29.533044+00:00",
+  "updated": "2026-12-29T04:17:29.533044+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798514054",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798517654",
   "activeJob": "Botaniste",
   "averageIlvl": null,
   "freeCompany": null,
@@ -447,7 +447,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T03:53:15.615379+00:00",
+      "updated": "2026-12-29T04:17:29.533044+00:00",
       "history": [
         {
           "updated": "2026-12-29T02:08:18.185845+00:00",
@@ -601,6 +601,72 @@
       "items": 12
     }
   ],
+  "collections": {
+    "mounts": {
+      "status": "ok",
+      "total": 3,
+      "items": [
+        {
+          "id": "9045c5c5d5d181ee495f0e76af07d6d93c9f0f13",
+          "name": "Chocobo destrier"
+        },
+        {
+          "id": "baff890a6ce1e7bda6dbfa0780d465ed754ed014",
+          "name": "Traîneau des étoiles"
+        },
+        {
+          "id": "d698a08621f7cc4601a16514baff77f9c87a72b5",
+          "name": "Loup de l'ombre"
+        }
+      ],
+      "lastChecked": "2026-12-29T04:17:37.996647+00:00",
+      "updated": "2026-12-29T04:17:40.445585+00:00"
+    },
+    "minions": {
+      "status": "ok",
+      "total": 9,
+      "items": [
+        {
+          "id": "6e850158e508099668c3925e073beff18188f17c",
+          "name": "Goobbue goulu"
+        },
+        {
+          "id": "55b471021a6bd5c7eb4953281ec287810d64f714",
+          "name": "Köttr miniature"
+        },
+        {
+          "id": "425a8c04e73ba5d1d040c75b9b8b65d81c35d3cd",
+          "name": "Godbert miniature"
+        },
+        {
+          "id": "1223177b96ef247d031a875eb963f8af58b56a22",
+          "name": "Gosetsu miniature"
+        },
+        {
+          "id": "12bcdf1a4e30a136a94c432a32ea43e1e976e31c",
+          "name": "Gulool Ja Ja miniature"
+        },
+        {
+          "id": "ac60009967da53c037649e3287f1d56385ce348d",
+          "name": "Aéronef mécanique"
+        },
+        {
+          "id": "08eb5b2a1c67a2daec429a001b38d9eb6a274701",
+          "name": "Maquette magitek"
+        },
+        {
+          "id": "ad5205dc9d27fda4ae8c3772280f8fd0cf9b51a6",
+          "name": "Cloud miniature"
+        },
+        {
+          "id": "b242b7563a87fc7c9a45ec1dce058e27ddcdbf53",
+          "name": "Vincent miniature"
+        }
+      ],
+      "lastChecked": "2026-12-29T04:17:40.445596+00:00",
+      "updated": "2026-12-29T04:17:47.089159+00:00"
+    }
+  },
   "privacy": {
     "profile": "public",
     "jobs": "public",

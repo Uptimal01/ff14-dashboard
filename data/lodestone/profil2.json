@@ -2,8 +2,8 @@
   "profilId": "profil2",
   "lodestoneId": "63153706",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T03:53:29.022945+00:00",
-  "updated": "2026-12-29T03:53:29.022945+00:00",
+  "lastChecked": "2026-12-29T04:17:51.719202+00:00",
+  "updated": "2026-12-29T04:17:51.719202+00:00",
   "name": "Isolde Montclair",
   "world": "Sargatanas [Aether]",
   "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798516169",
@@ -144,7 +144,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T03:53:29.022945+00:00",
+      "updated": "2026-12-29T04:17:51.719202+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:26:31.524134+00:00",
@@ -315,6 +315,40 @@
       "items": 13
     }
   ],
+  "collections": {
+    "mounts": {
+      "status": "ok",
+      "total": 2,
+      "items": [
+        {
+          "id": "9045c5c5d5d181ee495f0e76af07d6d93c9f0f13",
+          "name": "Chocobo destrier"
+        },
+        {
+          "id": "baff890a6ce1e7bda6dbfa0780d465ed754ed014",
+          "name": "Traîneau des étoiles"
+        }
+      ],
+      "lastChecked": "2026-12-29T04:18:00.721094+00:00",
+      "updated": "2026-12-29T04:18:00.980908+00:00"
+    },
+    "minions": {
+      "status": "ok",
+      "total": 2,
+      "items": [
+        {
+          "id": "6e850158e508099668c3925e073beff18188f17c",
+          "name": "Goobbue goulu"
+        },
+        {
+          "id": "ac60009967da53c037649e3287f1d56385ce348d",
+          "name": "Aéronef mécanique"
+        }
+      ],
+      "lastChecked": "2026-12-29T04:18:00.980915+00:00",
+      "updated": "2026-12-29T04:18:01.270608+00:00"
+    }
+  },
   "privacy": {
     "profile": "public",
     "jobs": "public",
