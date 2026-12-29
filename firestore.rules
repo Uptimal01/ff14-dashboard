@@ -13,9 +13,21 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
     match /players/{p} {
+      function routineProgress(r) {
+        return r is map && r.keys().hasOnly(['key','done']) && r.key is int
+          && r.done is list && r.done.size() <= 50
+          && r.done.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
+      }
+      function routineTasks(t) {
+        return t is list && t.size() <= 50;
+      }
+      function routineTimers(t) {
+        return t is map && t.size() <= 50
+          && t.keys().hasOnly(['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49']);
+      }
       function manualOnly(d) {
         return d.keys().hasOnly(['displayName','accent','portraitUrl','note','goalLevel',
-          'daily','weekly','gil','poetics','goals','custom','mounts','minions',
+          'daily','weekly','dailyTasks','weeklyTasks','dailyTimers','weeklyTimers','gil','poetics','goals','custom','mounts','minions',
           'gearNotes','manualLevels','hiddenSections','hiddenJobs'])
           && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80))
           && (!('accent' in d) || (d.accent is string && d.accent.matches('^#[0-9a-fA-F]{6}$')))
@@ -24,8 +36,12 @@ service cloud.firestore {
           && (!('goalLevel' in d) || (d.goalLevel is int && d.goalLevel >= 1 && d.goalLevel <= 100))
           && (!('gil' in d) || (d.gil is int && d.gil >= 0 && d.gil <= 999999999999))
           && (!('poetics' in d) || (d.poetics is int && d.poetics >= 0 && d.poetics <= 2000))
-          && (!('daily' in d) || (d.daily is map && d.daily.keys().hasOnly(['key','done']) && d.daily.key is int && d.daily.done is list && d.daily.done.size() <= 8 && d.daily.done.hasOnly([0,1,2,3,4,5,6,7])))
-          && (!('weekly' in d) || (d.weekly is map && d.weekly.keys().hasOnly(['key','done']) && d.weekly.key is int && d.weekly.done is list && d.weekly.done.size() <= 3 && d.weekly.done.hasOnly([0,1,2])))
+          && (!('daily' in d) || routineProgress(d.daily))
+          && (!('weekly' in d) || routineProgress(d.weekly))
+          && (!('dailyTasks' in d) || routineTasks(d.dailyTasks))
+          && (!('weeklyTasks' in d) || routineTasks(d.weeklyTasks))
+          && (!('dailyTimers' in d) || routineTimers(d.dailyTimers))
+          && (!('weeklyTimers' in d) || routineTimers(d.weeklyTimers))
           && (!('goals' in d) || (d.goals is list && d.goals.size() <= 40))
           && (!('custom' in d) || (d.custom is list && d.custom.size() <= 200))
           && (!('mounts' in d) || (d.mounts is list && d.mounts.size() <= 500))
