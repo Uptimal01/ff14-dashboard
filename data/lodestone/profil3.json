@@ -2,14 +2,14 @@
   "profilId": "profil3",
   "lodestoneId": "63154959",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-30T13:21:25.612768+00:00",
-  "updated": "2026-12-30T13:21:25.612768+00:00",
+  "lastChecked": "2026-12-30T23:36:33.053802+00:00",
+  "updated": "2026-12-30T23:36:33.053802+00:00",
   "name": "Antho Libertain",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/f1c2ec3753aebbc09c3f140b3332fc33_ba22853447012a24cee115315d6a5bebfl0.jpg?1798633852",
+  "portrait": "https://img2.finalfantasyxiv.com/f/f1c2ec3753aebbc09c3f140b3332fc33_ba22853447012a24cee115315d6a5bebfl0.jpg?1798671882",
   "activeJob": "Mage noir",
   "averageIlvl": null,
-  "freeCompany": null,
+  "freeCompany": "Compagnie libre QC Sans-Abri",
   "grandCompany": null,
   "title": null,
   "jobs": {
@@ -18,8 +18,8 @@
     "Mage noir": 53,
     "Mage rouge": 50,
     "Mage bleu": 1,
-    "Couturier": 31,
-    "Botaniste": 46
+    "Couturier": 34,
+    "Botaniste": 47
   },
   "gear_by_job": {
     "Mage noir": {
@@ -134,7 +134,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-30T13:21:25.612768+00:00",
+      "updated": "2026-12-30T23:36:33.053802+00:00",
       "history": [
         {
           "updated": "2026-12-30T13:21:25.612768+00:00",
@@ -370,6 +370,20 @@
   "gear_status": "Équipement enregistré : Mage noir",
   "recentChanges": [
     {
+      "kind": "level",
+      "job": "Couturier",
+      "from": 31,
+      "to": 34,
+      "updated": "2026-12-30T23:36:33.053802+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Botaniste",
+      "from": 46,
+      "to": 47,
+      "updated": "2026-12-30T23:36:33.053802+00:00"
+    },
+    {
       "kind": "job",
       "job": "Dresseur",
       "to": 1,
@@ -408,7 +422,7 @@
     "points": null,
     "items": [],
     "pages": 0,
-    "lastChecked": "2026-12-30T13:21:34.417609+00:00",
+    "lastChecked": "2026-12-30T23:36:42.173990+00:00",
     "updated": null
   },
   "progressHistory": [
@@ -420,8 +434,8 @@
         "Mage noir": 53,
         "Mage rouge": 50,
         "Mage bleu": 1,
-        "Couturier": 31,
-        "Botaniste": 46
+        "Couturier": 34,
+        "Botaniste": 47
       },
       "mounts": 2,
       "minions": 3
@@ -443,8 +457,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e2/e23ffa8fe670473b84815fbc1d2007f3fbc7f7f0.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T13:21:33.897042+00:00",
-      "updated": "2026-12-30T13:21:34.167740+00:00"
+      "lastChecked": "2026-12-30T23:36:41.285813+00:00",
+      "updated": "2026-12-30T23:36:41.657075+00:00"
     },
     "minions": {
       "status": "ok",
@@ -466,15 +480,15 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T13:21:34.167754+00:00",
-      "updated": "2026-12-30T13:21:34.417583+00:00"
+      "lastChecked": "2026-12-30T23:36:41.657091+00:00",
+      "updated": "2026-12-30T23:36:42.173962+00:00"
     }
   },
   "privacy": {
     "profile": "public",
     "jobs": "public",
     "gear": "public",
-    "freeCompany": "unknown",
+    "freeCompany": "public",
     "grandCompany": "unknown",
     "title": "unknown"
   }
