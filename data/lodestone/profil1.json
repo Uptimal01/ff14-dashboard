@@ -2,21 +2,21 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-30T07:33:07.687753+00:00",
-  "updated": "2026-12-30T07:33:07.687753+00:00",
+  "lastChecked": "2026-12-30T13:20:54.038422+00:00",
+  "updated": "2026-12-30T13:20:54.038422+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798614896",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798636496",
   "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre AshenCrown",
   "grandCompany": null,
   "title": null,
   "jobs": {
-    "Mage blanc": 53,
+    "Mage blanc": 54,
     "Samouraï": 50,
-    "Menuisier": 15,
-    "Botaniste": 50
+    "Menuisier": 16,
+    "Botaniste": 51
   },
   "gear_by_job": {
     "Mage blanc": {
@@ -131,7 +131,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-30T07:33:07.687753+00:00",
+      "updated": "2026-12-30T13:20:54.038422+00:00",
       "history": [
         {
           "updated": "2026-12-30T07:33:07.687753+00:00",
@@ -799,6 +799,27 @@
   "gear_status": "Équipement enregistré : Mage blanc",
   "recentChanges": [
     {
+      "kind": "level",
+      "job": "Mage blanc",
+      "from": 53,
+      "to": 54,
+      "updated": "2026-12-30T13:20:54.038422+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Menuisier",
+      "from": 15,
+      "to": 16,
+      "updated": "2026-12-30T13:20:54.038422+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Botaniste",
+      "from": 50,
+      "to": 51,
+      "updated": "2026-12-30T13:20:54.038422+00:00"
+    },
+    {
       "kind": "gear",
       "job": "Mage blanc",
       "updated": "2026-12-30T07:33:07.687753+00:00",
@@ -1356,8 +1377,8 @@
       }
     ],
     "pages": 2,
-    "lastChecked": "2026-12-30T07:33:17.215192+00:00",
-    "updated": "2026-12-30T07:33:18.276439+00:00"
+    "lastChecked": "2026-12-30T13:21:03.131313+00:00",
+    "updated": "2026-12-30T13:21:04.149095+00:00"
   },
   "progressHistory": [
     {
@@ -1376,12 +1397,12 @@
     {
       "date": "2026-12-30",
       "jobs": {
-        "Mage blanc": 53,
+        "Mage blanc": 54,
         "Samouraï": 50,
-        "Menuisier": 15,
-        "Botaniste": 50
+        "Menuisier": 16,
+        "Botaniste": 51
       },
-      "mounts": 3,
+      "mounts": 4,
       "minions": 9,
       "achievements": 71,
       "achievementPoints": 540
@@ -1390,7 +1411,7 @@
   "collections": {
     "mounts": {
       "status": "ok",
-      "total": 3,
+      "total": 4,
       "items": [
         {
           "id": "9045c5c5d5d181ee495f0e76af07d6d93c9f0f13",
@@ -1406,10 +1427,15 @@
           "id": "d698a08621f7cc4601a16514baff77f9c87a72b5",
           "name": "Loup de l'ombre",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/da/daf6fbcad9e67beff7759bc99eeef1571cfdd318.png?n7.58"
+        },
+        {
+          "id": "a93b5a35962657e3fca7ca6bd461765687b14e89",
+          "name": "Armure magitek",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ed/edcd84ac3929f91a6f05d35f2aa7fdc44ce8fca1.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T07:33:16.588471+00:00",
-      "updated": "2026-12-30T07:33:16.861760+00:00"
+      "lastChecked": "2026-12-30T13:21:02.422562+00:00",
+      "updated": "2026-12-30T13:21:02.779889+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1461,8 +1487,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T07:33:16.861781+00:00",
-      "updated": "2026-12-30T07:33:17.215153+00:00"
+      "lastChecked": "2026-12-30T13:21:02.779905+00:00",
+      "updated": "2026-12-30T13:21:03.131279+00:00"
     }
   },
   "privacy": {
