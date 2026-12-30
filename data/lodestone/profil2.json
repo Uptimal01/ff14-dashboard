@@ -2,11 +2,11 @@
   "profilId": "profil2",
   "lodestoneId": "63153706",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-29T20:52:57.166212+00:00",
-  "updated": "2026-12-29T20:52:57.166212+00:00",
+  "lastChecked": "2026-12-30T01:28:04.074020+00:00",
+  "updated": "2026-12-30T01:28:04.074020+00:00",
   "name": "Isolde Montclair",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798577369",
+  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798591769",
   "activeJob": "Paladin",
   "averageIlvl": null,
   "freeCompany": null,
@@ -145,7 +145,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-29T20:52:57.166212+00:00",
+      "updated": "2026-12-30T01:28:04.074020+00:00",
       "history": [
         {
           "updated": "2026-12-28T23:26:31.524134+00:00",
@@ -1004,12 +1004,30 @@
       }
     ],
     "pages": 2,
-    "lastChecked": "2026-12-29T20:53:06.459456+00:00",
-    "updated": "2026-12-29T20:53:07.491410+00:00"
+    "lastChecked": "2026-12-30T01:28:14.158482+00:00",
+    "updated": "2026-12-30T01:28:15.186959+00:00"
   },
   "progressHistory": [
     {
       "date": "2026-12-29",
+      "jobs": {
+        "Paladin": 51,
+        "Surineur": 6,
+        "Samouraï": 50,
+        "Mage rouge": 50,
+        "Forgeron": 16,
+        "Armurier": 8,
+        "Orfèvre": 43,
+        "Mineur": 50,
+        "Botaniste": 45
+      },
+      "mounts": 2,
+      "minions": 2,
+      "achievements": 97,
+      "achievementPoints": 655
+    },
+    {
+      "date": "2026-12-30",
       "jobs": {
         "Paladin": 51,
         "Surineur": 6,
@@ -1043,8 +1061,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e2/e23ffa8fe670473b84815fbc1d2007f3fbc7f7f0.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T20:53:05.953815+00:00",
-      "updated": "2026-12-29T20:53:06.209588+00:00"
+      "lastChecked": "2026-12-30T01:28:13.586128+00:00",
+      "updated": "2026-12-30T01:28:13.875502+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1061,8 +1079,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-29T20:53:06.209607+00:00",
-      "updated": "2026-12-29T20:53:06.459419+00:00"
+      "lastChecked": "2026-12-30T01:28:13.875509+00:00",
+      "updated": "2026-12-30T01:28:14.158467+00:00"
     }
   },
   "privacy": {
