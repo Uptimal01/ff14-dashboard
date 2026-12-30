@@ -5,8 +5,8 @@
     "name": "Nululupa Tatalupa",
     "world": "Sargatanas [Aether]",
     "syncStatus": "ok",
-    "lastChecked": "2026-12-30T01:27:47.306053+00:00",
-    "updated": "2026-12-30T01:27:47.306053+00:00"
+    "lastChecked": "2026-12-30T05:51:50.221526+00:00",
+    "updated": "2026-12-30T05:51:50.221526+00:00"
   },
   "profil2": {
     "profilId": "profil2",
@@ -14,16 +14,16 @@
     "name": "Isolde Montclair",
     "world": "Sargatanas [Aether]",
     "syncStatus": "ok",
-    "lastChecked": "2026-12-30T01:28:04.074020+00:00",
-    "updated": "2026-12-30T01:28:04.074020+00:00"
+    "lastChecked": "2026-12-30T05:52:05.053956+00:00",
+    "updated": "2026-12-30T05:52:05.053956+00:00"
   },
   "profil3": {
     "profilId": "profil3",
-    "lodestoneId": "",
-    "name": "",
-    "world": "",
-    "syncStatus": "non_configure",
-    "lastChecked": "2026-12-30T01:28:15.187858+00:00",
-    "updated": null
+    "lodestoneId": "63154959",
+    "name": "Antho Libertain",
+    "world": "Sargatanas [Aether]",
+    "syncStatus": "ok",
+    "lastChecked": "2026-12-30T05:52:22.349052+00:00",
+    "updated": "2026-12-30T05:52:22.349052+00:00"
   }
 }

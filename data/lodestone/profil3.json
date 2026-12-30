@@ -1,52 +1,336 @@
 {
   "profilId": "profil3",
-  "lodestoneId": "",
-  "syncStatus": "non_configure",
-  "lastChecked": "2026-12-30T01:28:15.187858+00:00",
-  "updated": null,
-  "name": "",
-  "world": "",
-  "portrait": "",
-  "activeJob": null,
+  "lodestoneId": "63154959",
+  "syncStatus": "ok",
+  "lastChecked": "2026-12-30T05:52:22.349052+00:00",
+  "updated": "2026-12-30T05:52:22.349052+00:00",
+  "name": "Antho Libertain",
+  "world": "Sargatanas [Aether]",
+  "portrait": "https://img2.finalfantasyxiv.com/f/f1c2ec3753aebbc09c3f140b3332fc33_ba22853447012a24cee115315d6a5bebfl0.jpg?1798608996",
+  "activeJob": "Mage noir",
   "averageIlvl": null,
   "freeCompany": null,
   "grandCompany": null,
   "title": null,
-  "jobs": {},
-  "gear_by_job": {},
-  "gear_status": "Aucune collecte",
-  "recentChanges": [],
+  "jobs": {
+    "Samouraï": 50,
+    "Mage noir": 52,
+    "Mage rouge": 50,
+    "Couturier": 31,
+    "Botaniste": 46
+  },
+  "gear_by_job": {
+    "Mage noir": {
+      "items": [
+        {
+          "name": "Sceptre magitek des Forges amélioré",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/17/17eaa4ba71fa0e72cfa20ce79be6c00cf5b8b521.png?n7.58",
+          "ilvl": 130,
+          "category": "Arme à deux mains d'occultiste",
+          "slot": 0,
+          "slotName": "Arme principale",
+          "hq": false
+        },
+        {
+          "name": "Pétase de l'ensorceleur",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d40252d53d61e8c5753b5d270ee9b6dfba50fac7.png?n7.58",
+          "ilvl": 90,
+          "category": "Tête",
+          "slot": 2,
+          "slotName": "Tête",
+          "hq": false
+        },
+        {
+          "name": "Manteau de l'ensorceleur",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/69/69de3c7efc01a3664923f1b6d687997743930617.png?n7.58",
+          "ilvl": 90,
+          "category": "Torse",
+          "slot": 3,
+          "slotName": "Torse",
+          "hq": false
+        },
+        {
+          "name": "Moufles de l'ensorceleur",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/3d/3d29664841bafb9a29e9c2f6cece898fd1539bf3.png?n7.58",
+          "ilvl": 90,
+          "category": "Mains",
+          "slot": 4,
+          "slotName": "Mains",
+          "hq": false
+        },
+        {
+          "name": "Tomban de l'ensorceleur",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/35/35ca125a91db5541bf8bc669e3a25a96dcb3ea38.png?n7.58",
+          "ilvl": 90,
+          "category": "Jambes",
+          "slot": 6,
+          "slotName": "Jambes",
+          "hq": false
+        },
+        {
+          "name": "Bottines à poulaine de l'ensorceleur",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/80/80493bd197b2918dd738da61c4a5a2af9d19fb76.png?n7.58",
+          "ilvl": 90,
+          "category": "Pieds",
+          "slot": 7,
+          "slotName": "Pieds",
+          "hq": false
+        },
+        {
+          "name": "Boucle d'oreille de Halone",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+          "ilvl": 690,
+          "category": "Boucle d'oreille",
+          "slot": 8,
+          "slotName": "Boucles d’oreilles",
+          "adaptiveIlvl": true,
+          "hq": false
+        },
+        {
+          "name": "Ruban d'incantateur en étoffe arc-en-ciel",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/42/429b77d5adc9bca2c87e44b8b99bf86dafb43f39.png?n7.58",
+          "ilvl": 115,
+          "category": "Collier",
+          "slot": 9,
+          "slotName": "Collier",
+          "hq": true
+        },
+        {
+          "name": "Joncs d'incantateur en mithrite",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/28/2809c0e46330ab1b84d671c5ed9ce1b0c585a0e4.png?n7.58",
+          "ilvl": 115,
+          "category": "Bracelet",
+          "slot": 10,
+          "slotName": "Bracelets",
+          "hq": true
+        },
+        {
+          "name": "Bague d'incantateur en agate",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+          "ilvl": 115,
+          "category": "Bague",
+          "slot": 11,
+          "slotName": "Bague 1",
+          "hq": true
+        },
+        {
+          "name": "Bague d'incantateur en agate",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+          "ilvl": 115,
+          "category": "Bague",
+          "slot": 12,
+          "slotName": "Bague 2",
+          "hq": true
+        },
+        {
+          "name": "Cristal de mage noir",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d1/d1c991aa66668b30997f6aaadccf1fd7a0304a61.png?n7.58",
+          "ilvl": 30,
+          "category": "Cristal d'âme",
+          "slot": 13,
+          "slotName": "Cristal de job",
+          "hq": false
+        }
+      ],
+      "updated": "2026-12-30T05:52:22.349052+00:00",
+      "history": [
+        {
+          "updated": "2026-12-30T05:52:22.349052+00:00",
+          "items": [
+            {
+              "name": "Sceptre magitek des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/17/17eaa4ba71fa0e72cfa20ce79be6c00cf5b8b521.png?n7.58",
+              "ilvl": 130,
+              "category": "Arme à deux mains d'occultiste",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": false
+            },
+            {
+              "name": "Pétase de l'ensorceleur",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d40252d53d61e8c5753b5d270ee9b6dfba50fac7.png?n7.58",
+              "ilvl": 90,
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
+            },
+            {
+              "name": "Manteau de l'ensorceleur",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/69/69de3c7efc01a3664923f1b6d687997743930617.png?n7.58",
+              "ilvl": 90,
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
+            },
+            {
+              "name": "Moufles de l'ensorceleur",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/3d/3d29664841bafb9a29e9c2f6cece898fd1539bf3.png?n7.58",
+              "ilvl": 90,
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
+            },
+            {
+              "name": "Tomban de l'ensorceleur",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/35/35ca125a91db5541bf8bc669e3a25a96dcb3ea38.png?n7.58",
+              "ilvl": 90,
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
+            },
+            {
+              "name": "Bottines à poulaine de l'ensorceleur",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/80/80493bd197b2918dd738da61c4a5a2af9d19fb76.png?n7.58",
+              "ilvl": 90,
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
+            },
+            {
+              "name": "Boucle d'oreille de Halone",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+              "ilvl": 690,
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "adaptiveIlvl": true,
+              "hq": false
+            },
+            {
+              "name": "Ruban d'incantateur en étoffe arc-en-ciel",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/42/429b77d5adc9bca2c87e44b8b99bf86dafb43f39.png?n7.58",
+              "ilvl": 115,
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": true
+            },
+            {
+              "name": "Joncs d'incantateur en mithrite",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/28/2809c0e46330ab1b84d671c5ed9ce1b0c585a0e4.png?n7.58",
+              "ilvl": 115,
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": true
+            },
+            {
+              "name": "Bague d'incantateur en agate",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+              "ilvl": 115,
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": true
+            },
+            {
+              "name": "Bague d'incantateur en agate",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+              "ilvl": 115,
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": true
+            },
+            {
+              "name": "Cristal de mage noir",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d1/d1c991aa66668b30997f6aaadccf1fd7a0304a61.png?n7.58",
+              "ilvl": 30,
+              "category": "Cristal d'âme",
+              "slot": 13,
+              "slotName": "Cristal de job",
+              "hq": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "gear_status": "Équipement enregistré : Mage noir",
+  "recentChanges": [
+    {
+      "kind": "gear",
+      "job": "Mage noir",
+      "updated": "2026-12-30T05:52:22.349052+00:00",
+      "items": 12
+    }
+  ],
   "achievements": {
-    "status": "not_configured",
+    "status": "unavailable",
     "total": null,
     "reportedTotal": null,
     "points": null,
     "items": [],
     "pages": 0,
-    "lastChecked": "2026-12-30T01:28:15.187858+00:00",
+    "lastChecked": "2026-12-30T05:52:31.732788+00:00",
     "updated": null
   },
-  "progressHistory": [],
+  "progressHistory": [
+    {
+      "date": "2026-12-30",
+      "jobs": {
+        "Samouraï": 50,
+        "Mage noir": 52,
+        "Mage rouge": 50,
+        "Couturier": 31,
+        "Botaniste": 46
+      },
+      "mounts": 2,
+      "minions": 3
+    }
+  ],
   "collections": {
     "mounts": {
-      "status": "not_configured",
-      "total": null,
-      "items": [],
-      "lastChecked": null,
-      "updated": null
+      "status": "ok",
+      "total": 2,
+      "items": [
+        {
+          "id": "9045c5c5d5d181ee495f0e76af07d6d93c9f0f13",
+          "name": "Chocobo destrier",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e6/e6cd1b44f2e625546c0a4c4ee9dff3de07b02082.png?n7.58"
+        },
+        {
+          "id": "baff890a6ce1e7bda6dbfa0780d465ed754ed014",
+          "name": "Traîneau des étoiles",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e2/e23ffa8fe670473b84815fbc1d2007f3fbc7f7f0.png?n7.58"
+        }
+      ],
+      "lastChecked": "2026-12-30T05:52:30.850533+00:00",
+      "updated": "2026-12-30T05:52:31.137131+00:00"
     },
     "minions": {
-      "status": "not_configured",
-      "total": null,
-      "items": [],
-      "lastChecked": null,
-      "updated": null
+      "status": "ok",
+      "total": 3,
+      "items": [
+        {
+          "id": "6e850158e508099668c3925e073beff18188f17c",
+          "name": "Goobbue goulu",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/b6/b66c640b89146cc5d7f8790175d8b48b40c8c9d4.png?n7.58"
+        },
+        {
+          "id": "55b471021a6bd5c7eb4953281ec287810d64f714",
+          "name": "Köttr miniature",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/34/34d0e4df14873b2ccc690e3bc39e302a2c36961e.png?n7.58"
+        },
+        {
+          "id": "ac60009967da53c037649e3287f1d56385ce348d",
+          "name": "Aéronef mécanique",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
+        }
+      ],
+      "lastChecked": "2026-12-30T05:52:31.137146+00:00",
+      "updated": "2026-12-30T05:52:31.732760+00:00"
     }
   },
   "privacy": {
-    "profile": "unknown",
-    "jobs": "unknown",
-    "gear": "unknown",
+    "profile": "public",
+    "jobs": "public",
+    "gear": "public",
     "freeCompany": "unknown",
     "grandCompany": "unknown",
     "title": "unknown"
