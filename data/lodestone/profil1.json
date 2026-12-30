@@ -2,11 +2,11 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-30T05:51:50.221526+00:00",
-  "updated": "2026-12-30T05:51:50.221526+00:00",
+  "lastChecked": "2026-12-30T07:33:07.687753+00:00",
+  "updated": "2026-12-30T07:33:07.687753+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798608996",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798614896",
   "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre AshenCrown",
@@ -40,9 +40,9 @@
           "hq": false
         },
         {
-          "name": "Aube du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ab/ab271294fcea94ae954f5ee65feae2e8896238f5.png?n7.58",
-          "ilvl": 90,
+          "name": "Robe de soigneur des Forges améliorée",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/17/1791a13d1fa986d52b4b664f2bed3b44ea6754c5.png?n7.58",
+          "ilvl": 130,
           "category": "Torse",
           "slot": 3,
           "slotName": "Torse",
@@ -131,8 +131,122 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-30T05:51:50.221526+00:00",
+      "updated": "2026-12-30T07:33:07.687753+00:00",
       "history": [
+        {
+          "updated": "2026-12-30T07:33:07.687753+00:00",
+          "items": [
+            {
+              "name": "Canne magitek des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/61/6174786d6b5648d29f0be445337ab76ceafb8d2f.png?n7.58",
+              "ilvl": 130,
+              "category": "Arme à deux mains d'élémentaliste",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": false
+            },
+            {
+              "name": "Corolle du clergé",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d445f5d6e96d983ec9a8f1604b9c9cfaf95db975.png?n7.58",
+              "ilvl": 90,
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
+            },
+            {
+              "name": "Robe de soigneur des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/17/1791a13d1fa986d52b4b664f2bed3b44ea6754c5.png?n7.58",
+              "ilvl": 130,
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
+            },
+            {
+              "name": "Manchettes du clergé",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/91/914e321d2bcddb321ca8f34aba40fb47950b0dd3.png?n7.58",
+              "ilvl": 90,
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
+            },
+            {
+              "name": "Femoralia du clergé",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/306c20eefed90b071ee79ac19d8395fd4e76b0aa.png?n7.58",
+              "ilvl": 90,
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
+            },
+            {
+              "name": "Bottillons du clergé",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d883f24471aade9a26c044aff824c44faa60e988.png?n7.58",
+              "ilvl": 90,
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
+            },
+            {
+              "name": "Boucle d'oreille de Halone",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+              "ilvl": 690,
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "adaptiveIlvl": true,
+              "hq": false
+            },
+            {
+              "name": "Ras de cou en lapis-lazuli éthéréen",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d9/d9c2e938c884a4a6a1ef79607459fa3572a81a1c.png?n7.58",
+              "ilvl": 28,
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": false
+            },
+            {
+              "name": "Garde-poignets de l'aube",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/3045fdb81024b76b4125b23bc2ca9385d4b90d8a.png?n7.58",
+              "ilvl": 18,
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": false
+            },
+            {
+              "name": "Bague de soigneur en agate",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+              "ilvl": 115,
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": true
+            },
+            {
+              "name": "Bague de soigneur en agate",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+              "ilvl": 115,
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": true
+            },
+            {
+              "name": "Cristal de mage blanc",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5b/5bba45bb594ba53899f5cefdded1c4bb7da208b0.png?n7.58",
+              "ilvl": 30,
+              "category": "Cristal d'âme",
+              "slot": 13,
+              "slotName": "Cristal de job",
+              "hq": false
+            }
+          ]
+        },
         {
           "updated": "2026-12-30T05:51:50.221526+00:00",
           "items": [
@@ -685,6 +799,12 @@
   "gear_status": "Équipement enregistré : Mage blanc",
   "recentChanges": [
     {
+      "kind": "gear",
+      "job": "Mage blanc",
+      "updated": "2026-12-30T07:33:07.687753+00:00",
+      "items": 12
+    },
+    {
       "kind": "level",
       "job": "Mage blanc",
       "from": 50,
@@ -1236,8 +1356,8 @@
       }
     ],
     "pages": 2,
-    "lastChecked": "2026-12-30T05:51:59.286380+00:00",
-    "updated": "2026-12-30T05:52:00.419715+00:00"
+    "lastChecked": "2026-12-30T07:33:17.215192+00:00",
+    "updated": "2026-12-30T07:33:18.276439+00:00"
   },
   "progressHistory": [
     {
@@ -1288,8 +1408,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/da/daf6fbcad9e67beff7759bc99eeef1571cfdd318.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T05:51:58.636577+00:00",
-      "updated": "2026-12-30T05:51:58.934211+00:00"
+      "lastChecked": "2026-12-30T07:33:16.588471+00:00",
+      "updated": "2026-12-30T07:33:16.861760+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1341,8 +1461,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T05:51:58.934224+00:00",
-      "updated": "2026-12-30T05:51:59.286346+00:00"
+      "lastChecked": "2026-12-30T07:33:16.861781+00:00",
+      "updated": "2026-12-30T07:33:17.215153+00:00"
     }
   },
   "privacy": {

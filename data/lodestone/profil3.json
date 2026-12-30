@@ -2,11 +2,11 @@
   "profilId": "profil3",
   "lodestoneId": "63154959",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-30T05:52:22.349052+00:00",
-  "updated": "2026-12-30T05:52:22.349052+00:00",
+  "lastChecked": "2026-12-30T07:33:40.497222+00:00",
+  "updated": "2026-12-30T07:33:40.497222+00:00",
   "name": "Antho Libertain",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/f1c2ec3753aebbc09c3f140b3332fc33_ba22853447012a24cee115315d6a5bebfl0.jpg?1798608996",
+  "portrait": "https://img2.finalfantasyxiv.com/f/f1c2ec3753aebbc09c3f140b3332fc33_ba22853447012a24cee115315d6a5bebfl0.jpg?1798612596",
   "activeJob": "Mage noir",
   "averageIlvl": null,
   "freeCompany": null,
@@ -132,7 +132,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-30T05:52:22.349052+00:00",
+      "updated": "2026-12-30T07:33:40.497222+00:00",
       "history": [
         {
           "updated": "2026-12-30T05:52:22.349052+00:00",
@@ -267,7 +267,7 @@
     "points": null,
     "items": [],
     "pages": 0,
-    "lastChecked": "2026-12-30T05:52:31.732788+00:00",
+    "lastChecked": "2026-12-30T07:33:49.805800+00:00",
     "updated": null
   },
   "progressHistory": [
@@ -300,8 +300,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e2/e23ffa8fe670473b84815fbc1d2007f3fbc7f7f0.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T05:52:30.850533+00:00",
-      "updated": "2026-12-30T05:52:31.137131+00:00"
+      "lastChecked": "2026-12-30T07:33:49.267193+00:00",
+      "updated": "2026-12-30T07:33:49.535068+00:00"
     },
     "minions": {
       "status": "ok",
@@ -323,8 +323,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T05:52:31.137146+00:00",
-      "updated": "2026-12-30T05:52:31.732760+00:00"
+      "lastChecked": "2026-12-30T07:33:49.535089+00:00",
+      "updated": "2026-12-30T07:33:49.805764+00:00"
     }
   },
   "privacy": {
