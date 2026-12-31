@@ -2,11 +2,11 @@
   "profilId": "profil3",
   "lodestoneId": "63154959",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-30T23:36:33.053802+00:00",
-  "updated": "2026-12-30T23:36:33.053802+00:00",
+  "lastChecked": "2026-12-31T01:24:50.206060+00:00",
+  "updated": "2026-12-31T01:24:50.206060+00:00",
   "name": "Antho Libertain",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/f1c2ec3753aebbc09c3f140b3332fc33_ba22853447012a24cee115315d6a5bebfl0.jpg?1798671882",
+  "portrait": "https://img2.finalfantasyxiv.com/f/f1c2ec3753aebbc09c3f140b3332fc33_ba22853447012a24cee115315d6a5bebfl0.jpg?1798679082",
   "activeJob": "Mage noir",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre QC Sans-Abri",
@@ -134,7 +134,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-30T23:36:33.053802+00:00",
+      "updated": "2026-12-31T01:24:50.206060+00:00",
       "history": [
         {
           "updated": "2026-12-30T13:21:25.612768+00:00",
@@ -422,12 +422,26 @@
     "points": null,
     "items": [],
     "pages": 0,
-    "lastChecked": "2026-12-30T23:36:42.173990+00:00",
+    "lastChecked": "2026-12-31T01:24:59.380688+00:00",
     "updated": null
   },
   "progressHistory": [
     {
       "date": "2026-12-30",
+      "jobs": {
+        "Samouraï": 50,
+        "Dresseur": 1,
+        "Mage noir": 53,
+        "Mage rouge": 50,
+        "Mage bleu": 1,
+        "Couturier": 34,
+        "Botaniste": 47
+      },
+      "mounts": 2,
+      "minions": 3
+    },
+    {
+      "date": "2026-12-31",
       "jobs": {
         "Samouraï": 50,
         "Dresseur": 1,
@@ -457,8 +471,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e2/e23ffa8fe670473b84815fbc1d2007f3fbc7f7f0.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T23:36:41.285813+00:00",
-      "updated": "2026-12-30T23:36:41.657075+00:00"
+      "lastChecked": "2026-12-31T01:24:58.797446+00:00",
+      "updated": "2026-12-31T01:24:59.122017+00:00"
     },
     "minions": {
       "status": "ok",
@@ -480,8 +494,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-30T23:36:41.657091+00:00",
-      "updated": "2026-12-30T23:36:42.173962+00:00"
+      "lastChecked": "2026-12-31T01:24:59.122034+00:00",
+      "updated": "2026-12-31T01:24:59.380658+00:00"
     }
   },
   "privacy": {
