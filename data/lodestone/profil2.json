@@ -2,11 +2,11 @@
   "profilId": "profil2",
   "lodestoneId": "63153706",
   "syncStatus": "ok",
-  "lastChecked": "2027-01-01T13:19:15.245156+00:00",
-  "updated": "2027-01-01T13:19:15.245156+00:00",
+  "lastChecked": "2027-01-01T19:10:24.163781+00:00",
+  "updated": "2027-01-01T19:10:24.163781+00:00",
   "name": "Isolde Montclair",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798807794",
+  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798830601",
   "activeJob": "Paladin",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre QC Sans-Abri",
@@ -102,13 +102,13 @@
           "hq": false
         },
         {
-          "name": "Ruban de protecteur en étoffe arc-en-ciel",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/42/429b77d5adc9bca2c87e44b8b99bf86dafb43f39.png?n7.58",
-          "ilvl": 115,
+          "name": "Ras de cou de protecteur des Forges amélioré",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/59/59626b8a04399cd9b7b10de8c339aa49ad2f438b.png?n7.58",
+          "ilvl": 130,
           "category": "Collier",
           "slot": 9,
           "slotName": "Collier",
-          "hq": true
+          "hq": false
         },
         {
           "name": "Bracelet de protecteur des Forges amélioré",
@@ -147,8 +147,131 @@
           "hq": false
         }
       ],
-      "updated": "2027-01-01T13:19:15.245156+00:00",
+      "updated": "2027-01-01T19:10:24.163781+00:00",
       "history": [
+        {
+          "updated": "2027-01-01T19:10:24.163781+00:00",
+          "items": [
+            {
+              "name": "Épée magitek des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/4e/4e5a8c7c065cf85b6e8cacd210e216512f716ec8.png?n7.58",
+              "ilvl": 130,
+              "category": "Arme de gladiateur",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": false
+            },
+            {
+              "name": "Casque de protecteur des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0a51b16736865876294da1b9c9b2f5981bc9a645.png?n7.58",
+              "ilvl": 130,
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
+            },
+            {
+              "name": "Surcot de bravoure",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/24/24f6eb1a69844e7536d74f9bbfdc5de64501aa4a.png?n7.58",
+              "ilvl": 90,
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
+            },
+            {
+              "name": "Gantelets de protecteur des Forges améliorés",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/f9/f9930a9d2774db49513bea9d1c7602bfc2a87524.png?n7.58",
+              "ilvl": 130,
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
+            },
+            {
+              "name": "Cuissots de bravoure",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/03/03111143e206610a022c9837ca9413230b3ad315.png?n7.58",
+              "ilvl": 90,
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
+            },
+            {
+              "name": "Sabatons de protecteur des Forges améliorés",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0e/0ef6ee5c4e2aeb5d0fef7c4f8170485e2ff81222.png?n7.58",
+              "ilvl": 130,
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
+            },
+            {
+              "name": "Bouclier magitek des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/b6/b64a289f1e607b22522cafc55c1f7133a5b5096c.png?n7.58",
+              "ilvl": 130,
+              "category": "Bouclier",
+              "slot": 1,
+              "slotName": "Arme secondaire",
+              "hq": false
+            },
+            {
+              "name": "Boucle d'oreille de Halone",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+              "ilvl": 690,
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "adaptiveIlvl": true,
+              "hq": false
+            },
+            {
+              "name": "Ras de cou de protecteur des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/59/59626b8a04399cd9b7b10de8c339aa49ad2f438b.png?n7.58",
+              "ilvl": 130,
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": false
+            },
+            {
+              "name": "Bracelet de protecteur des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/6e/6e1a16ac34a04ffd44a6b978c98ad3137441cecb.png?n7.58",
+              "ilvl": 130,
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": false
+            },
+            {
+              "name": "Bague de protecteur des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/88/8817d9ce9fa2bbdff015b8a583ebbe0cb441881f.png?n7.58",
+              "ilvl": 130,
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": false
+            },
+            {
+              "name": "Bague de protecteur des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/88/8817d9ce9fa2bbdff015b8a583ebbe0cb441881f.png?n7.58",
+              "ilvl": 130,
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": false
+            },
+            {
+              "name": "Cristal de paladin",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e3/e3d97bf973187d1fe29f210f31a98136103d8d4b.png?n7.58",
+              "ilvl": 30,
+              "category": "Cristal d'âme",
+              "slot": 13,
+              "slotName": "Cristal de job",
+              "hq": false
+            }
+          ]
+        },
         {
           "updated": "2027-01-01T13:19:15.245156+00:00",
           "items": [
@@ -772,6 +895,12 @@
     {
       "kind": "gear",
       "job": "Paladin",
+      "updated": "2027-01-01T19:10:24.163781+00:00",
+      "items": 13
+    },
+    {
+      "kind": "gear",
+      "job": "Paladin",
       "updated": "2027-01-01T13:19:15.245156+00:00",
       "items": 13
     },
@@ -895,13 +1024,6 @@
       "job": "Paladin",
       "from": 51,
       "to": 53,
-      "updated": "2026-12-30T05:52:05.053956+00:00"
-    },
-    {
-      "kind": "level",
-      "job": "Forgeron",
-      "from": 16,
-      "to": 18,
       "updated": "2026-12-30T05:52:05.053956+00:00"
     }
   ],
@@ -1683,8 +1805,8 @@
       }
     ],
     "pages": 3,
-    "lastChecked": "2027-01-01T13:19:25.417385+00:00",
-    "updated": "2027-01-01T13:19:27.732198+00:00"
+    "lastChecked": "2027-01-01T19:10:34.445418+00:00",
+    "updated": "2027-01-01T19:10:36.631256+00:00"
   },
   "progressHistory": [
     {
@@ -1784,8 +1906,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ed/edcd84ac3929f91a6f05d35f2aa7fdc44ce8fca1.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-01T13:19:24.734786+00:00",
-      "updated": "2027-01-01T13:19:24.993078+00:00"
+      "lastChecked": "2027-01-01T19:10:33.593606+00:00",
+      "updated": "2027-01-01T19:10:34.014993+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1807,8 +1929,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-01T13:19:24.993095+00:00",
-      "updated": "2027-01-01T13:19:25.417350+00:00"
+      "lastChecked": "2027-01-01T19:10:34.015012+00:00",
+      "updated": "2027-01-01T19:10:34.445355+00:00"
     }
   },
   "privacy": {
