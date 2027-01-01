@@ -2,11 +2,11 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2026-12-31T19:06:28.207429+00:00",
-  "updated": "2026-12-31T19:06:28.207429+00:00",
+  "lastChecked": "2027-01-01T01:30:51.676009+00:00",
+  "updated": "2027-01-01T01:30:51.676009+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798743523",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798765123",
   "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre QC Sans-Abri",
@@ -131,7 +131,7 @@
           "hq": false
         }
       ],
-      "updated": "2026-12-31T19:06:28.207429+00:00",
+      "updated": "2027-01-01T01:30:51.676009+00:00",
       "history": [
         {
           "updated": "2026-12-31T07:36:18.131027+00:00",
@@ -1581,8 +1581,8 @@
       }
     ],
     "pages": 2,
-    "lastChecked": "2026-12-31T19:06:38.123117+00:00",
-    "updated": "2026-12-31T19:06:39.282324+00:00"
+    "lastChecked": "2027-01-01T01:31:01.259767+00:00",
+    "updated": "2027-01-01T01:31:02.603245+00:00"
   },
   "progressHistory": [
     {
@@ -1623,6 +1623,19 @@
       "minions": 10,
       "achievements": 82,
       "achievementPoints": 625
+    },
+    {
+      "date": "2027-01-01",
+      "jobs": {
+        "Mage blanc": 56,
+        "Samouraï": 50,
+        "Menuisier": 16,
+        "Botaniste": 51
+      },
+      "mounts": 4,
+      "minions": 10,
+      "achievements": 82,
+      "achievementPoints": 625
     }
   ],
   "collections": {
@@ -1651,8 +1664,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ed/edcd84ac3929f91a6f05d35f2aa7fdc44ce8fca1.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-31T19:06:37.374355+00:00",
-      "updated": "2026-12-31T19:06:37.677428+00:00"
+      "lastChecked": "2027-01-01T01:31:00.282061+00:00",
+      "updated": "2027-01-01T01:31:00.967850+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1709,8 +1722,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2026-12-31T19:06:37.677443+00:00",
-      "updated": "2026-12-31T19:06:38.123081+00:00"
+      "lastChecked": "2027-01-01T01:31:00.967869+00:00",
+      "updated": "2027-01-01T01:31:01.259725+00:00"
     }
   },
   "privacy": {
