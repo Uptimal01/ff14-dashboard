@@ -2,11 +2,11 @@
   "profilId": "profil2",
   "lodestoneId": "63153706",
   "syncStatus": "ok",
-  "lastChecked": "2027-01-02T07:21:28.296359+00:00",
-  "updated": "2027-01-02T07:21:28.296359+00:00",
+  "lastChecked": "2027-01-02T13:11:00.117519+00:00",
+  "updated": "2027-01-02T13:11:00.117519+00:00",
   "name": "Isolde Montclair",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798874279",
+  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798892279",
   "activeJob": "Paladin",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre QC Sans-Abri",
@@ -147,7 +147,7 @@
           "hq": false
         }
       ],
-      "updated": "2027-01-02T07:21:28.296359+00:00",
+      "updated": "2027-01-02T13:11:00.117519+00:00",
       "history": [
         {
           "updated": "2027-01-02T01:24:38.970086+00:00",
@@ -1970,8 +1970,8 @@
       }
     ],
     "pages": 3,
-    "lastChecked": "2027-01-02T07:21:38.638989+00:00",
-    "updated": "2027-01-02T07:21:40.771952+00:00"
+    "lastChecked": "2027-01-02T13:11:11.013834+00:00",
+    "updated": "2027-01-02T13:11:12.922423+00:00"
   },
   "progressHistory": [
     {
@@ -2091,8 +2091,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ed/edcd84ac3929f91a6f05d35f2aa7fdc44ce8fca1.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-02T07:21:37.930436+00:00",
-      "updated": "2027-01-02T07:21:38.362078+00:00"
+      "lastChecked": "2027-01-02T13:11:10.074220+00:00",
+      "updated": "2027-01-02T13:11:10.345867+00:00"
     },
     "minions": {
       "status": "ok",
@@ -2114,8 +2114,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-02T07:21:38.362098+00:00",
-      "updated": "2027-01-02T07:21:38.638952+00:00"
+      "lastChecked": "2027-01-02T13:11:10.345884+00:00",
+      "updated": "2027-01-02T13:11:11.013801+00:00"
     }
   },
   "privacy": {
