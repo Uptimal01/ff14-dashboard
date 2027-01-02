@@ -2,38 +2,38 @@
   "profilId": "profil1",
   "lodestoneId": "63154780",
   "syncStatus": "ok",
-  "lastChecked": "2027-01-02T01:24:23.589880+00:00",
-  "updated": "2027-01-02T01:24:23.589880+00:00",
+  "lastChecked": "2027-01-02T07:21:11.548199+00:00",
+  "updated": "2027-01-02T07:21:11.548199+00:00",
   "name": "Nululupa Tatalupa",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798852190",
+  "portrait": "https://img2.finalfantasyxiv.com/f/7f67d4b39d91545e88f5568cb3c31e97_ba22853447012a24cee115315d6a5bebfl0.jpg?1798870888",
   "activeJob": "Mage blanc",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre QC Sans-Abri",
   "grandCompany": null,
   "title": null,
   "jobs": {
-    "Mage blanc": 56,
+    "Mage blanc": 57,
     "Samouraï": 50,
-    "Menuisier": 16,
-    "Botaniste": 51
+    "Menuisier": 17,
+    "Botaniste": 52
   },
   "gear_by_job": {
     "Mage blanc": {
       "items": [
         {
-          "name": "Thyrse zénith",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/be/beef6a4127e5abfb329927f5d1434f2a6279e6b6.png?n7.58",
-          "ilvl": 90,
+          "name": "Thyrse âtma",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0a0b68cbb0b9dd82653a1c10686035b831786641.png?n7.58",
+          "ilvl": 100,
           "category": "Arme à deux mains d'élémentaliste",
           "slot": 0,
           "slotName": "Arme principale",
           "hq": false
         },
         {
-          "name": "Corolle du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d4/d445f5d6e96d983ec9a8f1604b9c9cfaf95db975.png?n7.58",
-          "ilvl": 90,
+          "name": "Lunettes de soigneur des Forges améliorées",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/f8/f87a13ac206cf8d4835cc2e9831449f27ebe3ab9.png?n7.58",
+          "ilvl": 130,
           "category": "Tête",
           "slot": 2,
           "slotName": "Tête",
@@ -49,9 +49,9 @@
           "hq": false
         },
         {
-          "name": "Manchettes du clergé",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/91/914e321d2bcddb321ca8f34aba40fb47950b0dd3.png?n7.58",
-          "ilvl": 90,
+          "name": "Gants de soigneur des Forges améliorés",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ea/ea1d6ea8f09e4f3c3d9c1d88a8cfc1a0a554f7ac.png?n7.58",
+          "ilvl": 130,
           "category": "Mains",
           "slot": 4,
           "slotName": "Mains",
@@ -131,8 +131,122 @@
           "hq": false
         }
       ],
-      "updated": "2027-01-02T01:24:23.589880+00:00",
+      "updated": "2027-01-02T07:21:11.548199+00:00",
       "history": [
+        {
+          "updated": "2027-01-02T07:21:11.548199+00:00",
+          "items": [
+            {
+              "name": "Thyrse âtma",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0a0b68cbb0b9dd82653a1c10686035b831786641.png?n7.58",
+              "ilvl": 100,
+              "category": "Arme à deux mains d'élémentaliste",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": false
+            },
+            {
+              "name": "Lunettes de soigneur des Forges améliorées",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/f8/f87a13ac206cf8d4835cc2e9831449f27ebe3ab9.png?n7.58",
+              "ilvl": 130,
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
+            },
+            {
+              "name": "Robe de soigneur des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/17/1791a13d1fa986d52b4b664f2bed3b44ea6754c5.png?n7.58",
+              "ilvl": 130,
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
+            },
+            {
+              "name": "Gants de soigneur des Forges améliorés",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ea/ea1d6ea8f09e4f3c3d9c1d88a8cfc1a0a554f7ac.png?n7.58",
+              "ilvl": 130,
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
+            },
+            {
+              "name": "Trousses de soigneur des Forges améliorées",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5c/5ca29a3231820598df48b3ca8b0b3235fbfe4de9.png?n7.58",
+              "ilvl": 130,
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
+            },
+            {
+              "name": "Cuissardes de soigneur des Forges améliorées",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/3b/3bd06752a72ffdcca9240aa0686b0ef06c4cdeb4.png?n7.58",
+              "ilvl": 130,
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
+            },
+            {
+              "name": "Boucle d'oreille de Halone",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+              "ilvl": 690,
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "adaptiveIlvl": true,
+              "hq": false
+            },
+            {
+              "name": "Ras de cou en lapis-lazuli éthéréen",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d9/d9c2e938c884a4a6a1ef79607459fa3572a81a1c.png?n7.58",
+              "ilvl": 28,
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": false
+            },
+            {
+              "name": "Garde-poignets de l'aube",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/30/3045fdb81024b76b4125b23bc2ca9385d4b90d8a.png?n7.58",
+              "ilvl": 18,
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": false
+            },
+            {
+              "name": "Bague de soigneur en agate",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+              "ilvl": 115,
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": true
+            },
+            {
+              "name": "Bague de soigneur en agate",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/37/37643b069a4ff71695ac4251a7a8832a13975e8d.png?n7.58",
+              "ilvl": 115,
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": true
+            },
+            {
+              "name": "Cristal de mage blanc",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/5b/5bba45bb594ba53899f5cefdded1c4bb7da208b0.png?n7.58",
+              "ilvl": 30,
+              "category": "Cristal d'âme",
+              "slot": 13,
+              "slotName": "Cristal de job",
+              "hq": false
+            }
+          ]
+        },
         {
           "updated": "2026-12-31T07:36:18.131027+00:00",
           "items": [
@@ -915,6 +1029,33 @@
     {
       "kind": "level",
       "job": "Mage blanc",
+      "from": 56,
+      "to": 57,
+      "updated": "2027-01-02T07:21:11.548199+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Menuisier",
+      "from": 16,
+      "to": 17,
+      "updated": "2027-01-02T07:21:11.548199+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Botaniste",
+      "from": 51,
+      "to": 52,
+      "updated": "2027-01-02T07:21:11.548199+00:00"
+    },
+    {
+      "kind": "gear",
+      "job": "Mage blanc",
+      "updated": "2027-01-02T07:21:11.548199+00:00",
+      "items": 12
+    },
+    {
+      "kind": "level",
+      "job": "Mage blanc",
       "from": 54,
       "to": 56,
       "updated": "2026-12-31T07:36:18.131027+00:00"
@@ -1581,8 +1722,8 @@
       }
     ],
     "pages": 2,
-    "lastChecked": "2027-01-02T01:24:33.053349+00:00",
-    "updated": "2027-01-02T01:24:34.340626+00:00"
+    "lastChecked": "2027-01-02T07:21:22.390301+00:00",
+    "updated": "2027-01-02T07:21:23.550736+00:00"
   },
   "progressHistory": [
     {
@@ -1640,13 +1781,13 @@
     {
       "date": "2027-01-02",
       "jobs": {
-        "Mage blanc": 56,
+        "Mage blanc": 57,
         "Samouraï": 50,
-        "Menuisier": 16,
-        "Botaniste": 51
+        "Menuisier": 17,
+        "Botaniste": 52
       },
       "mounts": 4,
-      "minions": 10,
+      "minions": 11,
       "achievements": 82,
       "achievementPoints": 625
     }
@@ -1677,17 +1818,22 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ed/edcd84ac3929f91a6f05d35f2aa7fdc44ce8fca1.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-02T01:24:32.497138+00:00",
-      "updated": "2027-01-02T01:24:32.773857+00:00"
+      "lastChecked": "2027-01-02T07:21:20.599735+00:00",
+      "updated": "2027-01-02T07:21:21.365104+00:00"
     },
     "minions": {
       "status": "ok",
-      "total": 10,
+      "total": 11,
       "items": [
         {
           "id": "c800d7d85e0707415ba005b9fbafaf9493c40827",
           "name": "Bulbe de morbol",
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/03/03a9b9d5084a9353772b50e68af4c05ed3aa1687.png?n7.58"
+        },
+        {
+          "id": "7d7d0b8d81f93bbd19d2c33845343409f440eb90",
+          "name": "Bufflon",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/61/6157859677817d7b6ee47cedae86fba3269a4676.png?n7.58"
         },
         {
           "id": "6e850158e508099668c3925e073beff18188f17c",
@@ -1735,8 +1881,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d6/d64487450c2092468c36b027a7f2c6b868c12c6e.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-02T01:24:32.773879+00:00",
-      "updated": "2027-01-02T01:24:33.053296+00:00"
+      "lastChecked": "2027-01-02T07:21:21.365124+00:00",
+      "updated": "2027-01-02T07:21:22.390219+00:00"
     }
   },
   "privacy": {
