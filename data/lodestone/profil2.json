@@ -2,28 +2,28 @@
   "profilId": "profil2",
   "lodestoneId": "63153706",
   "syncStatus": "ok",
-  "lastChecked": "2027-01-01T19:10:24.163781+00:00",
-  "updated": "2027-01-01T19:10:24.163781+00:00",
+  "lastChecked": "2027-01-02T01:24:38.970086+00:00",
+  "updated": "2027-01-02T01:24:38.970086+00:00",
   "name": "Isolde Montclair",
   "world": "Sargatanas [Aether]",
-  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798830601",
+  "portrait": "https://img2.finalfantasyxiv.com/f/e87803032676d16b0dffaa31571e5a19_ba22853447012a24cee115315d6a5bebfl0.jpg?1798851961",
   "activeJob": "Paladin",
   "averageIlvl": null,
   "freeCompany": "Compagnie libre QC Sans-Abri",
   "grandCompany": null,
   "title": "Le Flambeur",
   "jobs": {
-    "Paladin": 56,
+    "Paladin": 58,
     "Surineur": 6,
     "Samouraï": 50,
     "Dresseur": 1,
     "Mage rouge": 50,
     "Mage bleu": 1,
-    "Forgeron": 20,
-    "Armurier": 12,
-    "Orfèvre": 49,
-    "Mineur": 55,
-    "Botaniste": 53
+    "Forgeron": 21,
+    "Armurier": 13,
+    "Orfèvre": 51,
+    "Mineur": 57,
+    "Botaniste": 55
   },
   "gear_by_job": {
     "Paladin": {
@@ -47,9 +47,9 @@
           "hq": false
         },
         {
-          "name": "Surcot de bravoure",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/24/24f6eb1a69844e7536d74f9bbfdc5de64501aa4a.png?n7.58",
-          "ilvl": 90,
+          "name": "Armure de protecteur des Forges améliorée",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/7d/7d1e4f4a9fcc0fa4500b8b59244d95ce2be6326a.png?n7.58",
+          "ilvl": 130,
           "category": "Torse",
           "slot": 3,
           "slotName": "Torse",
@@ -65,9 +65,9 @@
           "hq": false
         },
         {
-          "name": "Cuissots de bravoure",
-          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/03/03111143e206610a022c9837ca9413230b3ad315.png?n7.58",
-          "ilvl": 90,
+          "name": "Pantalon de protecteur des Forges amélioré",
+          "icon": "https://lds-img.finalfantasyxiv.com/itemicon/67/677e4a1b82af71b3a50d36370d123d161a9d8aa8.png?n7.58",
+          "ilvl": 130,
           "category": "Jambes",
           "slot": 6,
           "slotName": "Jambes",
@@ -147,8 +147,131 @@
           "hq": false
         }
       ],
-      "updated": "2027-01-01T19:10:24.163781+00:00",
+      "updated": "2027-01-02T01:24:38.970086+00:00",
       "history": [
+        {
+          "updated": "2027-01-02T01:24:38.970086+00:00",
+          "items": [
+            {
+              "name": "Épée magitek des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/4e/4e5a8c7c065cf85b6e8cacd210e216512f716ec8.png?n7.58",
+              "ilvl": 130,
+              "category": "Arme de gladiateur",
+              "slot": 0,
+              "slotName": "Arme principale",
+              "hq": false
+            },
+            {
+              "name": "Casque de protecteur des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0a/0a51b16736865876294da1b9c9b2f5981bc9a645.png?n7.58",
+              "ilvl": 130,
+              "category": "Tête",
+              "slot": 2,
+              "slotName": "Tête",
+              "hq": false
+            },
+            {
+              "name": "Armure de protecteur des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/7d/7d1e4f4a9fcc0fa4500b8b59244d95ce2be6326a.png?n7.58",
+              "ilvl": 130,
+              "category": "Torse",
+              "slot": 3,
+              "slotName": "Torse",
+              "hq": false
+            },
+            {
+              "name": "Gantelets de protecteur des Forges améliorés",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/f9/f9930a9d2774db49513bea9d1c7602bfc2a87524.png?n7.58",
+              "ilvl": 130,
+              "category": "Mains",
+              "slot": 4,
+              "slotName": "Mains",
+              "hq": false
+            },
+            {
+              "name": "Pantalon de protecteur des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/67/677e4a1b82af71b3a50d36370d123d161a9d8aa8.png?n7.58",
+              "ilvl": 130,
+              "category": "Jambes",
+              "slot": 6,
+              "slotName": "Jambes",
+              "hq": false
+            },
+            {
+              "name": "Sabatons de protecteur des Forges améliorés",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/0e/0ef6ee5c4e2aeb5d0fef7c4f8170485e2ff81222.png?n7.58",
+              "ilvl": 130,
+              "category": "Pieds",
+              "slot": 7,
+              "slotName": "Pieds",
+              "hq": false
+            },
+            {
+              "name": "Bouclier magitek des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/b6/b64a289f1e607b22522cafc55c1f7133a5b5096c.png?n7.58",
+              "ilvl": 130,
+              "category": "Bouclier",
+              "slot": 1,
+              "slotName": "Arme secondaire",
+              "hq": false
+            },
+            {
+              "name": "Boucle d'oreille de Halone",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/2d/2dca871a3f810db7f5af4b2db323963a5b1c47c0.png?n7.58",
+              "ilvl": 690,
+              "category": "Boucle d'oreille",
+              "slot": 8,
+              "slotName": "Boucles d’oreilles",
+              "adaptiveIlvl": true,
+              "hq": false
+            },
+            {
+              "name": "Ras de cou de protecteur des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/59/59626b8a04399cd9b7b10de8c339aa49ad2f438b.png?n7.58",
+              "ilvl": 130,
+              "category": "Collier",
+              "slot": 9,
+              "slotName": "Collier",
+              "hq": false
+            },
+            {
+              "name": "Bracelet de protecteur des Forges amélioré",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/6e/6e1a16ac34a04ffd44a6b978c98ad3137441cecb.png?n7.58",
+              "ilvl": 130,
+              "category": "Bracelet",
+              "slot": 10,
+              "slotName": "Bracelets",
+              "hq": false
+            },
+            {
+              "name": "Bague de protecteur des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/88/8817d9ce9fa2bbdff015b8a583ebbe0cb441881f.png?n7.58",
+              "ilvl": 130,
+              "category": "Bague",
+              "slot": 11,
+              "slotName": "Bague 1",
+              "hq": false
+            },
+            {
+              "name": "Bague de protecteur des Forges améliorée",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/88/8817d9ce9fa2bbdff015b8a583ebbe0cb441881f.png?n7.58",
+              "ilvl": 130,
+              "category": "Bague",
+              "slot": 12,
+              "slotName": "Bague 2",
+              "hq": false
+            },
+            {
+              "name": "Cristal de paladin",
+              "icon": "https://lds-img.finalfantasyxiv.com/itemicon/e3/e3d97bf973187d1fe29f210f31a98136103d8d4b.png?n7.58",
+              "ilvl": 30,
+              "category": "Cristal d'âme",
+              "slot": 13,
+              "slotName": "Cristal de job",
+              "hq": false
+            }
+          ]
+        },
         {
           "updated": "2027-01-01T19:10:24.163781+00:00",
           "items": [
@@ -893,6 +1016,54 @@
   "gear_status": "Équipement enregistré : Paladin",
   "recentChanges": [
     {
+      "kind": "level",
+      "job": "Paladin",
+      "from": 56,
+      "to": 58,
+      "updated": "2027-01-02T01:24:38.970086+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Forgeron",
+      "from": 20,
+      "to": 21,
+      "updated": "2027-01-02T01:24:38.970086+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Armurier",
+      "from": 12,
+      "to": 13,
+      "updated": "2027-01-02T01:24:38.970086+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Orfèvre",
+      "from": 49,
+      "to": 51,
+      "updated": "2027-01-02T01:24:38.970086+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Mineur",
+      "from": 55,
+      "to": 57,
+      "updated": "2027-01-02T01:24:38.970086+00:00"
+    },
+    {
+      "kind": "level",
+      "job": "Botaniste",
+      "from": 53,
+      "to": 55,
+      "updated": "2027-01-02T01:24:38.970086+00:00"
+    },
+    {
+      "kind": "gear",
+      "job": "Paladin",
+      "updated": "2027-01-02T01:24:38.970086+00:00",
+      "items": 13
+    },
+    {
       "kind": "gear",
       "job": "Paladin",
       "updated": "2027-01-01T19:10:24.163781+00:00",
@@ -977,62 +1148,56 @@
       "job": "Dresseur",
       "to": 1,
       "updated": "2026-12-31T07:36:32.424023+00:00"
-    },
-    {
-      "kind": "level",
-      "job": "Forgeron",
-      "from": 18,
-      "to": 19,
-      "updated": "2026-12-31T07:36:32.424023+00:00"
-    },
-    {
-      "kind": "level",
-      "job": "Armurier",
-      "from": 10,
-      "to": 11,
-      "updated": "2026-12-31T07:36:32.424023+00:00"
-    },
-    {
-      "kind": "level",
-      "job": "Orfèvre",
-      "from": 47,
-      "to": 48,
-      "updated": "2026-12-31T07:36:32.424023+00:00"
-    },
-    {
-      "kind": "level",
-      "job": "Mineur",
-      "from": 53,
-      "to": 54,
-      "updated": "2026-12-31T07:36:32.424023+00:00"
-    },
-    {
-      "kind": "level",
-      "job": "Botaniste",
-      "from": 51,
-      "to": 52,
-      "updated": "2026-12-31T07:36:32.424023+00:00"
-    },
-    {
-      "kind": "gear",
-      "job": "Paladin",
-      "updated": "2026-12-31T07:36:32.424023+00:00",
-      "items": 13
-    },
-    {
-      "kind": "level",
-      "job": "Paladin",
-      "from": 51,
-      "to": 53,
-      "updated": "2026-12-30T05:52:05.053956+00:00"
     }
   ],
   "achievements": {
     "status": "ok",
-    "total": 110,
-    "reportedTotal": 110,
-    "points": 770,
+    "total": 116,
+    "reportedTotal": 116,
+    "points": 805,
     "items": [
+      {
+        "id": "1038",
+        "name": "Cartographe du continent : Sastasha (brutal)",
+        "category": "Exploration",
+        "obtainedAt": "2027-01-01T23:19:34+00:00",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "858",
+        "name": "Laisser une bonne impression I",
+        "category": "Personnage",
+        "obtainedAt": "2027-01-01T23:19:34+00:00",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/05/05bb8e35a16c1578b95b87cf9df7200fa5a28de8.png?n7.58"
+      },
+      {
+        "id": "992",
+        "name": "Cartographe du continent : Vigile de Pierre (brutal)",
+        "category": "Exploration",
+        "obtainedAt": "2027-01-01T22:30:02+00:00",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/8e/8e92f1cfb0b8af7a417c6012b33e11b72adfd10e.png?n7.58"
+      },
+      {
+        "id": "864",
+        "name": "Couver sous les cendres II",
+        "category": "Quêtes",
+        "obtainedAt": "2027-01-01T22:30:02+00:00",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/12/12dbf47eb88b7d8d590f68ba48055d042b1b233e.png?n7.58"
+      },
+      {
+        "id": "539",
+        "name": "Garde des sceaux II (Immortels)",
+        "category": "Grandes compagnies",
+        "obtainedAt": "2027-01-01T22:30:02+00:00",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/29/29913a3ca0c9c37bb3aefa9eab4049f6df4b0d33.png?n7.58"
+      },
+      {
+        "id": "76",
+        "name": "Orfèvre vétéran",
+        "category": "Personnage",
+        "obtainedAt": "2027-01-01T22:30:02+00:00",
+        "icon": "https://lds-img.finalfantasyxiv.com/itemicon/c8/c8a4304c4a627556d8911866612d44268fd45715.png?n7.58"
+      },
       {
         "id": "991",
         "name": "Cartographe du continent : Hypogée de Tam-Tara (brutal)",
@@ -1805,8 +1970,8 @@
       }
     ],
     "pages": 3,
-    "lastChecked": "2027-01-01T19:10:34.445418+00:00",
-    "updated": "2027-01-01T19:10:36.631256+00:00"
+    "lastChecked": "2027-01-02T01:24:48.941996+00:00",
+    "updated": "2027-01-02T01:24:51.136762+00:00"
   },
   "progressHistory": [
     {
@@ -1883,6 +2048,26 @@
       "minions": 3,
       "achievements": 110,
       "achievementPoints": 770
+    },
+    {
+      "date": "2027-01-02",
+      "jobs": {
+        "Paladin": 58,
+        "Surineur": 6,
+        "Samouraï": 50,
+        "Dresseur": 1,
+        "Mage rouge": 50,
+        "Mage bleu": 1,
+        "Forgeron": 21,
+        "Armurier": 13,
+        "Orfèvre": 51,
+        "Mineur": 57,
+        "Botaniste": 55
+      },
+      "mounts": 3,
+      "minions": 3,
+      "achievements": 116,
+      "achievementPoints": 805
     }
   ],
   "collections": {
@@ -1906,8 +2091,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/ed/edcd84ac3929f91a6f05d35f2aa7fdc44ce8fca1.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-01T19:10:33.593606+00:00",
-      "updated": "2027-01-01T19:10:34.014993+00:00"
+      "lastChecked": "2027-01-02T01:24:48.199192+00:00",
+      "updated": "2027-01-02T01:24:48.450378+00:00"
     },
     "minions": {
       "status": "ok",
@@ -1929,8 +2114,8 @@
           "icon": "https://lds-img.finalfantasyxiv.com/itemicon/d8/d8666795d88025ac8283db68e5df2aa337a51749.png?n7.58"
         }
       ],
-      "lastChecked": "2027-01-01T19:10:34.015012+00:00",
-      "updated": "2027-01-01T19:10:34.445355+00:00"
+      "lastChecked": "2027-01-02T01:24:48.450401+00:00",
+      "updated": "2027-01-02T01:24:48.941957+00:00"
     }
   },
   "privacy": {
